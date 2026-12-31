@@ -15,10 +15,10 @@
 
 ## Core Philosophy
 
-EchoTurboX is an independent, lightweight desktop utility purpose-built for the **HONOR MagicBook Art 14 Snapdragon (`MRO-XXX` · Snapdragon X Elite `X1E-80-100`)**, unifying power scheduling, thermal/power/dual-fan/battery/UFS 4.0 telemetry, haptic touchpad controls, magnetic camera edge-lighting overlays, OLED quick screen blanking, and HONOR physical function-key remapping.
+EchoTurboX is an independent, lightweight desktop utility purpose-built for the **HONOR MagicBook Art 14 Snapdragon (`MRO-XXX` · Snapdragon X Elite `X1E-80-100`)**, unifying power scheduling, thermal/power/dual-fan/battery/UFS 4.0 telemetry, haptic touchpad controls, DWM fullscreen warm eye-care, OLED quick screen blanking, magnetic camera edge-lighting overlays, and HONOR physical function-key remapping.
 
-- **Minimal Native ARM64 Footprint**: Single native binary `EchoTurboX.exe` (`~685 KB`, MSVC C++20 `/O2 /MT`) paired with an external `ui/` folder — zero kernel drivers, zero background services, zero scheduled tasks, and fully compatible with enterprise HVCI / WDAC.
-- **100% Reversible Safety Baseline**: Pausing the scheduler, exiting the app (`WM_DESTROY`), or shutting down Windows (`WM_QUERYENDSESSION`) restores every modified process EcoQoS, CPU Set, Windows Power Overlay, and auto-60 Hz refresh state. Startup detection is **strictly read-only** against `shell:startup\EchoTurboX.lnk` and never writes to `HKCU\...\Run`.
+- **Minimal Native ARM64 Footprint**: Single native binary `EchoTurboX.exe` (`~693 KB`, MSVC C++20 `/O2 /MT`) paired with an external `ui/` folder — zero kernel drivers, zero background services, zero scheduled tasks, and fully compatible with enterprise HVCI / WDAC.
+- **100% Reversible Safety Baseline**: Pausing the scheduler, exiting the app (`WM_DESTROY`), or shutting down Windows (`WM_QUERYENDSESSION`) restores every modified process EcoQoS, CPU Set, Windows Power Overlay, and auto-60 Hz refresh state (exit and shutdown also write back the identity `Magnification` color matrix and uninitialize cleanly with zero residue). Startup detection is **strictly read-only** against `shell:startup\EchoTurboX.lnk` and never writes to `HKCU\...\Run`.
 - **Standard-User Resident with On-Demand One-Time Grant**: Runs 100% non-elevated for daily use. Only when enabling dual-fan RPM and EC battery charge limits does it invoke the official Win32 `SetNamedSecurityInfoW(..., SE_WMIGUID_OBJECT)` API once to grant your current user account access to `OemWMIMethod`, which can be completely revoked with one click at any time.
 - **Native Bilingual UI & Art 14 Aesthetics**: Live **English / 简体中文** switching, all 4 official Art 14 chassis skins (**Starry Gray / Sunrise White / Emerald Green / Mocha Brown**), and 2 selectable interface styles (**Native Mica / Sculpted Glaze**).
 
@@ -26,17 +26,17 @@ EchoTurboX is an independent, lightweight desktop utility purpose-built for the 
 
 ## Screenshots
 
-| 1. Overview · Starry Gray | 2. Power & Tuning · Sunrise White |
+| Power & Tuning · Sunrise White | Battery & Storage · Emerald Green |
 | :---: | :---: |
-| ![Overview](docs/images/en/01-overview.png) | ![Power & Tuning](docs/images/en/02-power-scheduler.png) |
-| **3. Battery & Storage · Emerald Green** | **4. Haptic Touchpad · Mocha Brown** |
-| ![Battery & Storage](docs/images/en/03-battery-storage.png) | ![Haptic Touchpad](docs/images/en/04-touchpad.png) |
-| **5. Camera & More · Starry Gray** | **6. Appearance · Sunrise White** |
-| ![Camera & More](docs/images/en/05-camera-more.png) | ![Appearance](docs/images/en/06-appearance-system.png) |
+| ![Power & Tuning](docs/images/en/02-power-scheduler.png) | ![Battery & Storage](docs/images/en/03-battery-storage.png) |
+| **Haptic Touchpad · Mocha Brown** | **Display & Eye Care · Starry Gray** |
+| ![Haptic Touchpad](docs/images/en/04-touchpad.png) | ![Display & Eye Care](docs/images/en/05-display-eyecare.png) |
+| **Camera & Keys · Sunrise White** | **Appearance · Mocha Brown** |
+| ![Camera & Keys](docs/images/en/06-camera-keys.png) | ![Appearance](docs/images/en/07-appearance-system.png) |
 
 ### Hardware Overlays & Dual-Style Craft Details
 
-![Magnetic Camera 5-State Overlays, Same-Skin Dual-Style Comparison, System Tray & Quick Flyout, Chassis Skins & Edge Gesture HUDs](docs/images/en/07-details-showcase.png)
+![Magnetic Camera 5-State Overlays, Same-Skin Dual-Style Comparison, System Tray & Quick Flyout, Chassis Skins & Edge Gesture HUDs](docs/images/en/08-details-showcase.png)
 
 ---
 
@@ -45,7 +45,7 @@ EchoTurboX is an independent, lightweight desktop utility purpose-built for the 
 ### 1. Snapdragon 3-Cluster Smart Scheduler & Display Guard (`src/power/`)
 - **Independent AC / DC 6-State Profiles**: Separate **Quiet / Balanced / Turbo** profiles for plugged-in and battery operation, automatically synced with Windows Power Overlay.
 - **Precision Background Governance**: Applies EcoQoS, suppresses 1 ms high-frequency timer requests, and packs background workloads onto the efficiency cluster (`C0–C3`) in non-Turbo profiles, with millisecond foreground restoration and automatic exemption for active WASAPI audio sessions.
-- **Internal OLED Refresh & HDR Guard**: Automatically switches the internal 3.1K 120 Hz panel (`INTERNAL`) to 60 Hz on battery (yielding to fullscreen/presentation apps), plus one-click `SDR ↔ HDR` toggling via native Windows 11 `DisplayConfig`.
+- **Internal OLED Refresh & HDR Guard**: Automatically switches the internal 3.1K 120 Hz panel (`INTERNAL`) to 60 Hz on battery (yielding to fullscreen/presentation apps), and **supports independent internal `60 / 120 Hz` switching in Extended multi-monitor mode** (safely blocking only Clone mode or an inactive internal panel); also provides one-click `SDR ↔ HDR` toggling via native Windows 11 `DisplayConfig`.
 
 ### 2. Low-Overhead Telemetry, Dual Fans & EC Battery Guard (`src/telemetry/`)
 - **Single Consolidated PDH Query (2 s cadence / 60 s trend)**: Package and per-cluster temperatures with min/max tracking, CPU / GPU / system power (with native battery IOCTL discharge fallback on DC), 12-core real-time loads, 3-cluster frequencies, and system timer resolution.
@@ -63,14 +63,17 @@ EchoTurboX is an independent, lightweight desktop utility purpose-built for the 
 - **Left / Right Edge Slide Gestures**: Smooth left-edge brightness (`\\.\LCD` low-latency closed loop) and right-edge volume (Core Audio) control paired with native Direct2D vertical edge HUDs and `WH_MOUSE_LL` cursor drift prevention.
 - **Top-Corner Physical Press Actions**: Optional top-left physical press to minimize and top-right physical press to close the active window (strictly physical click, click-swallowing, protected shell whitelist + Z-order fallback), with a non-destructive master gesture toggle.
 
-### 5. Magnetic Camera Overlays, OLED Quick Blank & HONOR Function Keys (`src/camera/` & `src/native_ui/`)
-- **5-State Magnetic Camera Overlays**: Driver-free `ROOT\WMI · OemWMIEvent` (`0x2E0–0x2E3`) subscription combined with `cfgmgr32` USB `VID_3277` `_PLD` orientation detection drives 60 fps Direct2D edge-aurora overlays covering **Ejected / Camera Ready to Dock / Front / Rear / Detached / Stored** at 0% idle CPU.
-- **Pure-Black OLED Quick Screen Blank**: Full virtual-screen `RGB(0,0,0)` topmost overlay that blanks OLED pixels without locking Windows or interrupting background tasks — ignores mouse movement/scroll, wakes on any keypress or click, and supports a customizable global hotkey (default `Ctrl + Alt + L`).
-- **HONOR Physical Function-Key Reclamation**: Captures `Fn+F10` (`0x028A`), `Fn+F11` (`0x028B`), and `Fn+F12` (`0x028E`), independently mappable to **Toggle EchoTurboX**, **Blank Screen**, **Toggle HDR**, **Task Manager**, **Print Screen**, **Snipping Tool**, or **Disabled**.
+### 5. Display & Eye Care (`src/display/` & `src/native_ui/screen_blanker.*`)
+- **Fullscreen DWM Warm Eye Care**: Uses native Win32 `Magnification.dll` compositor 5×5 diagonal color matrices (driver-free, keeping pure black at `RGB(0,0,0)` with zero raised blacks), filling the gap where Windows Night Light fails on external monitors connected to first-gen Snapdragon X laptops. Features a perceptually uniform `1%–100%` (step `1%`) **Mired curve (`6500K → 4000K`, default `30% · 5470K`)**, read-only Windows Night Light overlap hint, automatic re-apply on display hot-plug and resume, independence from CPU scheduler pause, and guaranteed identity restoration on exit or shutdown.
+- **Pure-Black OLED Quick Screen Blank**: Full virtual-screen `RGB(0,0,0)` topmost overlay that blanks OLED pixels without locking Windows or interrupting background tasks — ignores mouse movement/scroll, wakes on any keypress or click, and supports a customizable global hotkey (default `Ctrl + Alt + L`; clearing unregisters the hotkey while keeping Quick Blank permanently accessible across Overview, Flyout, and Tray Menu).
 
-### 6. System Tray & Pre-Warmed Quick Flyout (`src/native_ui/tray_icon.*` & `src/ui/`)
+### 6. Magnetic Camera Overlays & HONOR Function Keys (`src/camera/` & `src/native_ui/camera_overlay.*`)
+- **5-State Magnetic Camera Overlays**: Driver-free `ROOT\WMI · OemWMIEvent` (`0x2E0–0x2E3`) subscription combined with `cfgmgr32` USB `VID_3277` `_PLD` orientation detection drives 60 fps Direct2D edge-aurora overlays covering **Ejected / Camera Ready to Dock / Front / Rear / Detached / Stored** at 0% idle CPU.
+- **HONOR Physical Function-Key Reclamation**: Captures `Fn+F10` (`0x028A`), `Fn+F11` (`0x028B`), and `Fn+F12` (`0x028E`); `Fn+F10 / F11` independently map to **Toggle EchoTurboX**, **Blank Screen**, **Toggle HDR**, **Toggle Warm Eye Care**, **Task Manager**, or **Disabled**, while `Fn+F12` maps to **Print Screen**, **Snipping Tool**, or **Disabled**.
+
+### 7. System Tray & Pre-Warmed Quick Flyout (`src/native_ui/tray_icon.*` & `src/ui/`)
 - **Dual Tray Icon Modes**: Switch freely between **Live Temp** (crisp `Bahnschrift` integer digits, native Direct2D HSV color wheel, and `65°C / 80°C` high-temp highlights) and **App Icon** (auto-trimmed full-bleed high-DPI logo filling the 16 DIP tray slot).
-- **Zero-White-Flash Hover Flyout**: Opens after a continuous 700 ms tray hover with one-click `SDR/HDR` toggle, **Blank**, live thermal/power/cluster metrics, and 3-mode switching; single left-click opens the main window and right-click opens the full context menu.
+- **Zero-White-Flash Hover Flyout**: Opens after a continuous 700 ms tray hover with a **compact top performance-mode dropdown** + Open button, live thermal/power/3-cluster telemetry, and 3 equal-width skin-harmonized quick action buttons (**HDR / Warm Care / Blank**); single left-click opens the main window and right-click opens the full context menu including a checked **Warm Eye Care** toggle.
 
 ---
 
@@ -78,7 +81,7 @@ EchoTurboX is an independent, lightweight desktop utility purpose-built for the 
 
 | Platform | Status | Notes |
 |---|---|---|
-| **HONOR MagicBook Art 14 Snapdragon (`MRO-XXX`)** | **Fully verified on device** | Windows 11 ARM64 — all 6 pages and every hardware protocol tested live |
+| **HONOR MagicBook Art 14 Snapdragon (`MRO-XXX`)** | **Fully verified on device** | Windows 11 ARM64 — all 7 pages and every hardware protocol tested live |
 | **HONOR MagicBook Art 14 Intel (`MRA / MRB-XXX`)** | No x64 build yet | Shares identical `Col05` touchpad, magnetic camera, WMI `Fn+F10/11/12`, and `OemWMIMethod` chassis protocols, while CPU thermal/power counters and hybrid-core scheduling differ — contributions from Intel owners are welcome |
 
 ---
@@ -150,6 +153,7 @@ EchoTurboX/
 └─ src/
    ├─ main.cpp                          # Single-instance host, tray UX, hotkey/gesture routing & JSON bridge
    ├─ core/                             # settings.h (registry persistence) / skin_palette.h (4-skin dual-style palette)
+   ├─ display/                          # warm_filter.* (Magnification fullscreen Mired warm eye-care & read-only Night Light check)
    ├─ power/                            # scheduler.* / power_overlay.* / display_refresh.*
    ├─ telemetry/                        # telemetry.* / honor_wmi.* / ufs_monitor.*
    ├─ touch/                            # haptic_col05.* / touchpad.* / controllers.*

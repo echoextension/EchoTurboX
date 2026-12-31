@@ -29,6 +29,14 @@ if errorlevel 1 (
 
 :env_ready
 cd /d "%~dp0"
+
+tasklist /FI "IMAGENAME eq EchoTurboX.exe" /NH 2>nul | findstr /I /C:"EchoTurboX.exe" >nul
+if not errorlevel 1 (
+    echo [ERROR] EchoTurboX.exe is currently running and locks the output binary.
+    echo         Please exit EchoTurboX from the system tray first, then re-run build.bat.
+    exit /b 1
+)
+
 if not exist build mkdir build
 
 set "WV2_INC=build\webview2_sdk\build\native\include"
@@ -53,6 +61,7 @@ if errorlevel 1 exit /b 1
 cl.exe /nologo /std:c++20 /O2 /MT /W4 /utf-8 /EHsc /DUNICODE /D_UNICODE /DWIN32_LEAN_AND_MEAN /DNOMINMAX ^
     /I"%WV2_INC%" /Isrc ^
     src\main.cpp ^
+    src\display\warm_filter.cpp ^
     src\power\scheduler.cpp src\power\power_overlay.cpp src\power\display_refresh.cpp ^
     src\telemetry\telemetry.cpp src\telemetry\honor_wmi.cpp src\telemetry\ufs_monitor.cpp ^
     src\touch\haptic_col05.cpp src\touch\touchpad.cpp src\touch\controllers.cpp ^
@@ -64,7 +73,7 @@ cl.exe /nologo /std:c++20 /O2 /MT /W4 /utf-8 /EHsc /DUNICODE /D_UNICODE /DWIN32_
     /link /SUBSYSTEM:WINDOWS /OPT:REF /OPT:ICF ^
     "%WV2_LIB%" ^
     user32.lib gdi32.lib shell32.lib advapi32.lib ole32.lib oleaut32.lib wbemuuid.lib ^
-    dwmapi.lib pdh.lib powrprof.lib setupapi.lib cfgmgr32.lib hid.lib d2d1.lib dwrite.lib windowscodecs.lib shcore.lib version.lib shlwapi.lib
+    dwmapi.lib pdh.lib powrprof.lib setupapi.lib cfgmgr32.lib hid.lib d2d1.lib dwrite.lib windowscodecs.lib shcore.lib version.lib shlwapi.lib magnification.lib
 
 if errorlevel 1 (
     echo [ERROR] Build failed.

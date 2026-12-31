@@ -46,7 +46,8 @@ enum class FnKeyAction : int {
     ToggleHdr   = 3, // 切换 HDR
     TaskMgr     = 4, // 任务管理器
     PrintScreen = 5, // PrintScreen (VK_SNAPSHOT)
-    Snipping    = 6  // 系统截图 (Win+Shift+S)
+    Snipping    = 6, // 系统截图 (Win+Shift+S)
+    ToggleWarm  = 7  // 切换暖色护眼
 };
 
 enum class TrayIconMode : int {
@@ -73,8 +74,9 @@ struct AppSettings {
     bool      cornerRightClose        = false; // Press top-right corner to close foreground window
     bool      cameraHints             = true;  // Magnetic camera eject/front/rear/stored edge lighting
 
-    // OLED Quick Screen Blanker (pure black zero-lock overlay)
-    bool      quickBlankEnabled    = true;
+    // Display & Eye Care (DWM fullscreen warm color matrix + OLED Quick Screen Blanker)
+    bool      warmEnabled          = false;
+    int       warmStrength         = 30;                    // 1..100 (Mired 6500K -> 4000K, default 30% = 5470K)
     uint32_t  quickBlankHotkeyMods = MOD_CONTROL | MOD_ALT; // Default Ctrl+Alt+L (0 = disabled)
     uint32_t  quickBlankHotkeyVk   = 'L';                   // Default 'L' (0 = disabled)
 
@@ -208,6 +210,7 @@ inline const wchar_t* FnKeyActionKeyWide(FnKeyAction act) {
     case FnKeyAction::OpenMain:    return L"open_main";
     case FnKeyAction::QuickBlank:  return L"quick_blank";
     case FnKeyAction::ToggleHdr:   return L"toggle_hdr";
+    case FnKeyAction::ToggleWarm:  return L"toggle_warm";
     case FnKeyAction::TaskMgr:     return L"taskmgr";
     case FnKeyAction::PrintScreen: return L"print_screen";
     case FnKeyAction::Snipping:    return L"snipping";
@@ -221,6 +224,7 @@ inline FnKeyAction ParseFnKeyAction(const std::wstring& s, FnKeyAction defVal = 
     if (s == L"open_main")    return FnKeyAction::OpenMain;
     if (s == L"quick_blank")  return FnKeyAction::QuickBlank;
     if (s == L"toggle_hdr")   return FnKeyAction::ToggleHdr;
+    if (s == L"toggle_warm")  return FnKeyAction::ToggleWarm;
     if (s == L"taskmgr")      return FnKeyAction::TaskMgr;
     if (s == L"print_screen") return FnKeyAction::PrintScreen;
     if (s == L"snipping")     return FnKeyAction::Snipping;
@@ -397,7 +401,9 @@ inline AppSettings LoadSettings() {
         s.cornerLeftMinimize = readDw(L"CornerLeftMinimize", 0) != 0;
         s.cornerRightClose   = readDw(L"CornerRightClose", 0) != 0;
         s.cameraHints        = readDw(L"CameraHints", 1) != 0;
-        s.quickBlankEnabled  = readDw(L"QuickBlankEnabled", 1) != 0;
+        s.warmEnabled        = readDw(L"WarmEnabled", 0) != 0;
+        DWORD ws             = readDw(L"WarmStrength", 30);
+        s.warmStrength       = (ws >= 1u && ws <= 100u) ? static_cast<int>(ws) : (ws == 0u ? 1 : 100);
         DWORD qm             = readDw(L"QuickBlankHotkeyMods", MOD_CONTROL | MOD_ALT);
         s.quickBlankHotkeyMods = qm & (MOD_ALT | MOD_CONTROL | MOD_SHIFT | MOD_WIN);
         DWORD qv             = readDw(L"QuickBlankHotkeyVk", 'L');
@@ -407,11 +413,11 @@ inline AppSettings LoadSettings() {
         }
         s.fnKeysEnabled      = readDw(L"FnKeysEnabled", 1) != 0;
         DWORD f10            = readDw(L"FnF10Action", static_cast<DWORD>(FnKeyAction::OpenMain));
-        s.fnF10Action        = (f10 <= 6) ? static_cast<FnKeyAction>(f10) : FnKeyAction::OpenMain;
+        s.fnF10Action        = (f10 <= 7) ? static_cast<FnKeyAction>(f10) : FnKeyAction::OpenMain;
         DWORD f11            = readDw(L"FnF11Action", static_cast<DWORD>(FnKeyAction::Off));
-        s.fnF11Action        = (f11 <= 6) ? static_cast<FnKeyAction>(f11) : FnKeyAction::Off;
+        s.fnF11Action        = (f11 <= 7) ? static_cast<FnKeyAction>(f11) : FnKeyAction::Off;
         DWORD f12            = readDw(L"FnF12Action", static_cast<DWORD>(FnKeyAction::PrintScreen));
-        s.fnF12Action        = (f12 <= 6) ? static_cast<FnKeyAction>(f12) : FnKeyAction::PrintScreen;
+        s.fnF12Action        = (f12 <= 7) ? static_cast<FnKeyAction>(f12) : FnKeyAction::PrintScreen;
         DWORD tp             = readDw(L"ThemePref", 0);
         s.themePref          = (tp <= 2) ? static_cast<ThemePref>(tp) : ThemePref::System;
         DWORD op             = readDw(L"OlivePrevThemePref", 0xFFFFFFFFu);
@@ -454,7 +460,9 @@ inline void SaveSettings(const AppSettings& s) {
         writeDw(L"CornerLeftMinimize",   s.cornerLeftMinimize ? 1u : 0u);
         writeDw(L"CornerRightClose",     s.cornerRightClose ? 1u : 0u);
         writeDw(L"CameraHints",          s.cameraHints ? 1u : 0u);
-        writeDw(L"QuickBlankEnabled",    s.quickBlankEnabled ? 1u : 0u);
+        writeDw(L"WarmEnabled",          s.warmEnabled ? 1u : 0u);
+        const int clampedWarm = (s.warmStrength < 1) ? 1 : ((s.warmStrength > 100) ? 100 : s.warmStrength);
+        writeDw(L"WarmStrength",         static_cast<DWORD>(clampedWarm));
         writeDw(L"QuickBlankHotkeyMods", static_cast<DWORD>(s.quickBlankHotkeyMods & (MOD_ALT | MOD_CONTROL | MOD_SHIFT | MOD_WIN)));
         writeDw(L"QuickBlankHotkeyVk",   static_cast<DWORD>(s.quickBlankHotkeyVk & 0xFFu));
         writeDw(L"FnKeysEnabled",        s.fnKeysEnabled ? 1u : 0u);

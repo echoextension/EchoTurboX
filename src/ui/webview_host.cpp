@@ -34,7 +34,7 @@ constexpr wchar_t kVirtualHost[]    = L"echoturbox.local";
 constexpr float   kMainWidthDip     = 1040.0f;
 constexpr float   kMainHeightDip    = 720.0f;
 constexpr float   kFlyoutWidthDip   = 388.0f;
-constexpr float   kFlyoutHeightDip  = 262.0f;
+constexpr float   kFlyoutHeightDip  = 256.0f;
 constexpr UINT    kMsgBeginDrag     = WM_APP + 91;
 
 bool FileExistsW(const std::wstring& path) {

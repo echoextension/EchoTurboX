@@ -15,6 +15,7 @@ public:
     ~DisplayRefreshController();
 
     bool Initialize();
+    void OnDisplayTopologyChanged();
     void RestoreOriginal();
 
     void Update(const AppSettings& settings, bool onBattery, bool forceImmediate = false);
@@ -24,8 +25,8 @@ public:
     int  CurrentHz() const;
     int  LowHz()  const { return lowHz_; }
     int  HighHz() const { return highHz_; }
-    bool SupportsDualHz() const { return hasInternalPanel_ && lowHz_ > 0 && highHz_ > lowHz_; }
-    bool IsSoleActiveDisplayInternal(std::wstring* outGdiDevice = nullptr) const;
+    bool SupportsDualHz() const { return hasInternalPanel_ && lowHz_ > 0 && highHz_ > lowHz_ && IsInternalPanelIndependent(); }
+    bool IsInternalPanelIndependent(std::wstring* outGdiDevice = nullptr, UINT32* outActivePaths = nullptr) const;
     bool QueryHdrState(bool& outSupported, bool& outEnabled) const;
     bool SetHdrEnabled(bool enable);
 
@@ -34,7 +35,7 @@ public:
 private:
     static bool IsInternalTechnology(DISPLAYCONFIG_VIDEO_OUTPUT_TECHNOLOGY tech);
     bool FindPreferredHdrTarget(LUID& outAdapterId, UINT32& outTargetId) const;
-    bool FindInternalPanelDevice(std::wstring& outGdiDevice, std::wstring& outMonitorPath, bool& outSoleActive) const;
+    bool FindInternalPanelDevice(std::wstring& outGdiDevice, std::wstring& outMonitorPath, bool& outIndependent, UINT32* outActivePaths = nullptr) const;
     bool ApplyHz(int targetHz, bool isAuto);
     static bool IsFullscreenOrPresentationActive();
 

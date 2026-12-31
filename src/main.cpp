@@ -16,6 +16,7 @@
 #include <thread>
 
 #include "core/settings.h"
+#include "display/warm_filter.h"
 #include "power/scheduler.h"
 #include "power/power_overlay.h"
 #include "power/display_refresh.h"
@@ -34,7 +35,7 @@
 
 namespace {
 
-constexpr wchar_t  kAppVersion[]       = L"1.0.1";
+constexpr wchar_t  kAppVersion[]       = L"1.0.2";
 constexpr wchar_t  kHostClass[]        = L"TurboX_TrayHost_Wnd";
 constexpr wchar_t  kSingleInstMutex[]  = L"Local\\EchoTurboX_SingleInstance_v1";
 constexpr UINT     kTrayIconId         = 3001;
@@ -67,6 +68,7 @@ constexpr UINT kCmdPauseResume  = 4007;
 constexpr UINT kCmdExit         = 4008;
 constexpr UINT kCmdQuickBlank   = 4009;
 constexpr UINT kCmdToggleHdr    = 4010;
+constexpr UINT kCmdToggleWarm   = 4011;
 
 UINT                   g_msgTaskbarCreated = 0;
 UINT                   g_msgWakeUp         = 0;
@@ -142,6 +144,7 @@ struct AppState {
     turbox::SmartScheduler           scheduler;
     turbox::PowerOverlayController   overlay;
     turbox::DisplayRefreshController display;
+    turbox::WarmFilterController     warmFilter;
     turbox::TelemetryReader          telemetry;
     turbox::HonorCol05Controller     col05;
     turbox::TouchpadEdgeEngine       touchpad;
@@ -192,7 +195,6 @@ void SyncQuickBlankHotkey(AppState* app) {
     app->quickBlankHotkeyConflict   = false;
     app->quickBlankConflictText.clear();
 
-    if (!app->settings.quickBlankEnabled) return;
     const uint32_t mods = app->settings.quickBlankHotkeyMods & (MOD_ALT | MOD_CONTROL | MOD_SHIFT | MOD_WIN);
     const uint32_t vk   = app->settings.quickBlankHotkeyVk & 0xFFu;
     if (vk == 0 || mods == 0 || IsModifierOnlyVk(vk)) return;
@@ -465,6 +467,9 @@ std::wstring BuildStateJson(AppState* app) {
        << L"\"dualHz\":" << (app->display.SupportsDualHz() ? L"true" : L"false") << L","
        << L"\"hdrSupported\":" << (hdrSup ? L"true" : L"false") << L","
        << L"\"hdrEnabled\":" << ((hdrSup && hdrOn) ? L"true" : L"false") << L","
+       << L"\"warmEnabled\":" << (app->settings.warmEnabled ? L"true" : L"false") << L","
+       << L"\"warmStrength\":" << app->settings.warmStrength << L","
+       << L"\"winNightLightActive\":" << (app->warmFilter.IsWindowsNightLightActive() ? L"true" : L"false") << L","
        << L"\"pkgTemp\":" << t.pkgTemp.current << L","
        << L"\"pkgTempValid\":" << (t.pkgTemp.valid ? L"true" : L"false") << L","
        << L"\"pkgTempLow\":" << t.pkgTemp.low << L","
@@ -492,7 +497,6 @@ std::wstring BuildStateJson(AppState* app) {
        << L"\"cornerLeftMinimize\":" << (app->settings.cornerLeftMinimize ? L"true" : L"false") << L","
        << L"\"cornerRightClose\":" << (app->settings.cornerRightClose ? L"true" : L"false") << L","
        << L"\"cameraHints\":" << (app->settings.cameraHints ? L"true" : L"false") << L","
-       << L"\"quickBlankEnabled\":" << (app->settings.quickBlankEnabled ? L"true" : L"false") << L","
        << L"\"quickBlankHotkeyMods\":" << app->settings.quickBlankHotkeyMods << L","
        << L"\"quickBlankHotkeyVk\":" << app->settings.quickBlankHotkeyVk << L","
        << L"\"quickBlankHotkeyText\":\"" << JsonEscape(turbox::FormatHotkeyLabel(app->settings.quickBlankHotkeyMods, app->settings.quickBlankHotkeyVk, false, isEn)) << L"\","
@@ -843,7 +847,7 @@ void ShowQuickBlankOverlayNow(AppState* app) {
 }
 
 void TriggerQuickBlank(AppState* app) {
-    if (!app || !app->settings.quickBlankEnabled) return;
+    if (!app) return;
     ShowQuickBlankOverlayNow(app);
 }
 
@@ -1004,6 +1008,13 @@ void ExecuteHonorFnKeyAction(AppState* app, turbox::HonorFnKey key) {
         }
         break;
     }
+    case turbox::FnKeyAction::ToggleWarm: {
+        app->settings.warmEnabled = !app->settings.warmEnabled;
+        app->warmFilter.Apply(app->settings.warmEnabled, app->settings.warmStrength);
+        turbox::SaveSettings(app->settings);
+        PushUiState(app);
+        break;
+    }
     case turbox::FnKeyAction::TaskMgr:
         ShellExecuteW(nullptr, L"open", L"taskmgr.exe", nullptr, nullptr, SW_SHOWNORMAL);
         break;
@@ -1036,7 +1047,7 @@ void ShowTrayContextMenu(AppState* app) {
 
     AppendMenuW(menu, MF_STRING, kCmdOpenMain, isEn ? L"Open EchoTurboX" : L"打开主窗口");
     SetMenuDefaultItem(menu, kCmdOpenMain, FALSE);
-    if (app->settings.quickBlankEnabled) {
+    {
         std::wstring blankLabel = isEn ? L"Blank Screen" : L"一键息屏";
         if (app->settings.quickBlankHotkeyVk != 0 && app->settings.quickBlankHotkeyMods != 0) {
             blankLabel += L"\t";
@@ -1047,6 +1058,8 @@ void ShowTrayContextMenu(AppState* app) {
     if (hdrSup) {
         AppendMenuW(menu, MF_STRING | (hdrOn ? MF_CHECKED : 0), kCmdToggleHdr, isEn ? L"HDR Display" : L"HDR 显示");
     }
+    AppendMenuW(menu, MF_STRING | (app->settings.warmEnabled ? MF_CHECKED : 0), kCmdToggleWarm,
+                isEn ? L"Warm Eye Care" : L"暖色护眼");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING | (activeM == turbox::TurboMode::Quiet   ? MF_CHECKED : 0), kCmdModeQuiet,   turbox::ModeName(turbox::TurboMode::Quiet, isEn));
     AppendMenuW(menu, MF_STRING | (activeM == turbox::TurboMode::Balance ? MF_CHECKED : 0), kCmdModeBalance, turbox::ModeName(turbox::TurboMode::Balance, isEn));
@@ -1080,6 +1093,12 @@ void ShowTrayContextMenu(AppState* app) {
         break;
     case kCmdToggleHdr:
         app->display.SetHdrEnabled(!hdrOn);
+        PushUiState(app);
+        break;
+    case kCmdToggleWarm:
+        app->settings.warmEnabled = !app->settings.warmEnabled;
+        app->warmFilter.Apply(app->settings.warmEnabled, app->settings.warmStrength);
+        turbox::SaveSettings(app->settings);
         PushUiState(app);
         break;
     case kCmdModeQuiet:   SetActiveSideMode(app, turbox::TurboMode::Quiet);   break;
@@ -1247,13 +1266,18 @@ void HandleWebUiMessage(AppState* app, const std::wstring& json) {
             else if (v == L"detached") app->cameraOverlay.Trigger(turbox::CameraEvent::Detached, app->settings.themePref, true, isEn);
             else if (v == L"stored")   app->cameraOverlay.Trigger(turbox::CameraEvent::Stored,   app->settings.themePref, true, isEn);
         }
-    } else if (cmd == L"setQuickBlankEnabled") {
-        app->settings.quickBlankEnabled = JsonGetBool(json, L"value", app->settings.quickBlankEnabled);
+    } else if (cmd == L"setWarmEnabled") {
+        app->settings.warmEnabled = JsonGetBool(json, L"value", app->settings.warmEnabled);
+        app->warmFilter.Apply(app->settings.warmEnabled, app->settings.warmStrength);
         turbox::SaveSettings(app->settings);
-        if (!app->settings.quickBlankEnabled && app->screenBlanker.IsActive()) {
-            app->screenBlanker.Hide();
+        PushUiState(app);
+    } else if (cmd == L"setWarmStrength") {
+        const int val = std::clamp(JsonGetInt(json, L"value", app->settings.warmStrength), 1, 100);
+        app->settings.warmStrength = val;
+        if (app->settings.warmEnabled) {
+            app->warmFilter.Apply(true, val);
         }
-        SyncQuickBlankHotkey(app);
+        turbox::SaveSettings(app->settings);
         PushUiState(app);
     } else if (cmd == L"beginHotkeyRecord") {
         UnregisterHotKey(app->hwnd, kHotkeyQuickBlank);
@@ -1270,15 +1294,12 @@ void HandleWebUiMessage(AppState* app, const std::wstring& json) {
             SyncQuickBlankHotkey(app);
         } else if (mods != 0 && vk >= 0x08u && vk <= 0xFEu && !IsModifierOnlyVk(vk)) {
             UnregisterHotKey(app->hwnd, kHotkeyQuickBlank);
-            bool testOk = true;
-            if (app->settings.quickBlankEnabled) {
-                testOk = RegisterHotKey(app->hwnd, kHotkeyQuickBlank, mods | MOD_NOREPEAT, vk) != FALSE;
-            }
+            const bool testOk = RegisterHotKey(app->hwnd, kHotkeyQuickBlank, mods | MOD_NOREPEAT, vk) != FALSE;
             if (testOk) {
                 app->settings.quickBlankHotkeyMods = mods;
                 app->settings.quickBlankHotkeyVk   = vk;
                 turbox::SaveSettings(app->settings);
-                app->quickBlankHotkeyRegistered = app->settings.quickBlankEnabled;
+                app->quickBlankHotkeyRegistered = true;
                 app->quickBlankHotkeyConflict   = false;
                 app->quickBlankConflictText.clear();
             } else {
@@ -1527,7 +1548,7 @@ LRESULT CALLBACK HostWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         return 0;
 
     case WM_HOTKEY:
-        if (static_cast<int>(wp) == kHotkeyQuickBlank && app->settings.quickBlankEnabled) {
+        if (static_cast<int>(wp) == kHotkeyQuickBlank) {
             TriggerQuickBlank(app);
         }
         return 0;
@@ -1548,6 +1569,7 @@ LRESULT CALLBACK HostWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         if (wp == PBT_APMPOWERSTATUSCHANGE) {
             ApplyPolicyNow(app, true, true);
         } else if (wp == PBT_APMRESUMEAUTOMATIC || wp == PBT_APMRESUMESUSPEND) {
+            app->warmFilter.RefreshIfActive();
             SetTimer(hwnd, kTimerWakeHaptic, 1500, nullptr);
         }
         return TRUE;
@@ -1556,7 +1578,9 @@ LRESULT CALLBACK HostWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_DISPLAYCHANGE:
     case WM_DPICHANGED:
         if (msg == WM_DISPLAYCHANGE) {
+            app->display.OnDisplayTopologyChanged();
             app->screenBlanker.OnDisplayChange();
+            app->warmFilter.RefreshIfActive();
         }
         app->uiHost.UpdateAppearance(app->settings.themePref, app->settings.skinId, app->settings.uiStyle);
         UpdateTrayIcon(app, true);
@@ -1573,6 +1597,7 @@ LRESULT CALLBACK HostWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             app->touchpad.OnWatchdogTick();
         } else if (wp == kTimerWakeHaptic) {
             KillTimer(hwnd, kTimerWakeHaptic);
+            app->warmFilter.RefreshIfActive();
             if (app->hwSyncMode) {
                 app->col05.ApplyAllSettings(app->settings.pressSensitivity, app->settings.hapticLevel);
             }
@@ -1621,6 +1646,7 @@ LRESULT CALLBACK HostWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     }
 
     case WM_QUERYENDSESSION:
+        app->warmFilter.Shutdown();
         app->scheduler.Shutdown();
         app->overlay.RestoreOriginal();
         app->display.RestoreOriginal();
@@ -1648,6 +1674,7 @@ LRESULT CALLBACK HostWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         g_armedCorner.store(0, std::memory_order_relaxed);
         g_swallowingCornerClick.store(false, std::memory_order_relaxed);
         app->uiHost.Shutdown();
+        app->warmFilter.Shutdown();
         app->scheduler.Shutdown();
         app->overlay.RestoreOriginal();
         app->display.RestoreOriginal();
@@ -1660,10 +1687,11 @@ LRESULT CALLBACK HostWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 }
 
 int RunProbe() {
-    std::wstring sSched, sOv, sDisp, sTel, sHw, sUfs, sTp, sCam, sWv2, sUi;
+    std::wstring sSched, sOv, sDisp, sWarm, sTel, sHw, sUfs, sTp, sCam, sWv2, sUi;
     bool bSched = turbox::SmartScheduler::Probe(sSched);
     bool bOv    = turbox::PowerOverlayController::Probe(sOv);
     bool bDisp  = turbox::DisplayRefreshController::Probe(sDisp);
+    bool bWarm  = turbox::WarmFilterController::Probe(sWarm);
     bool bTel   = turbox::TelemetryReader::Probe(sTel);
     bool bHw    = turbox::HonorWmiHardware::Probe(sHw);
     bool bUfs   = turbox::UfsMonitor::Probe(sUfs);
@@ -1690,6 +1718,7 @@ int RunProbe() {
         fwprintf(f, L"Scheduler  : %ls\n", sSched.c_str());
         fwprintf(f, L"Overlay    : %ls\n", sOv.c_str());
         fwprintf(f, L"Display    : ok=%d %ls\n", bDisp ? 1 : 0, sDisp.c_str());
+        fwprintf(f, L"WarmFilter : ok=%d %ls\n", bWarm ? 1 : 0, sWarm.c_str());
         fwprintf(f, L"Telemetry  : %ls\n", sTel.c_str());
         fwprintf(f, L"HonorWMI   : ok=%d %ls\n", bHw ? 1 : 0, sHw.c_str());
         fwprintf(f, L"UFS        : ok=%d %ls\n", bUfs ? 1 : 0, sUfs.c_str());
@@ -1776,6 +1805,9 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR cmdLine, int) {
     app.scheduler.Initialize();
     app.overlay.Initialize();
     app.display.Initialize();
+    if (app.settings.warmEnabled) {
+        app.warmFilter.Apply(true, app.settings.warmStrength);
+    }
     app.telemetry.Initialize(app.scheduler.Clusters());
     app.brightness.Initialize();
     app.volume.Initialize();

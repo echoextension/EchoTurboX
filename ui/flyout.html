@@ -1696,6 +1696,9 @@
   .section-action-btn,
   .settings-tag,
   .flyout-icon-btn,
+  .flyout-mode-btn,
+  .flyout-mode-opt,
+  .flyout-act-btn,
   .nav-item {
     font-family: "Microsoft YaHei UI", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", sans-serif;
   }
@@ -1818,11 +1821,13 @@
   #page-power .content-sections,
   #page-battery .content-sections,
   #page-touchpad .content-sections,
+  #page-display .content-sections,
   #page-camera .content-sections,
   #page-appearance .content-sections,
   .page-pane[data-page="power"] .content-sections,
   .page-pane[data-page="battery"] .content-sections,
   .page-pane[data-page="touchpad"] .content-sections,
+  .page-pane[data-page="display"] .content-sections,
   .page-pane[data-page="camera"] .content-sections,
   .page-pane[data-page="appearance"] .content-sections {
     padding-top: 0;
@@ -1842,6 +1847,12 @@
   .section-bar.has-action {
     align-items: center;
     padding-inline: 2px 0;
+  }
+  .section-bar-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
   }
   .section-bar h2 {
     font-size: var(--fs-body);
@@ -1994,6 +2005,93 @@
     color: #fff2eb;
   }
   html[data-skin="danxia"][data-theme="dark"] .section-action-btn.is-primary .ic { color: #e2b49d; }
+
+  /* Overview Quick Controls Header: Flush 26px Segmented Refresh Rate (Skin Accent Selected) */
+  .section-refresh-tabs {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding: 0;
+    gap: 0;
+    border-radius: 6px;
+    background: rgba(24, 22, 18, 0.055);
+    border: 0;
+    box-shadow: inset 0 0 0 1px rgba(24, 22, 18, 0.075);
+    box-sizing: border-box;
+  }
+  html[data-theme="dark"] .section-refresh-tabs {
+    background: rgba(255, 255, 255, 0.055);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.085);
+  }
+  .section-refresh-tabs .subtle-tab {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid transparent;
+    box-shadow: none;
+    box-sizing: border-box;
+  }
+  .section-refresh-tabs .subtle-tab:hover {
+    color: var(--text-primary);
+    background: rgba(24, 22, 18, 0.045);
+  }
+  html[data-theme="dark"] .section-refresh-tabs .subtle-tab:hover {
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .section-refresh-tabs .subtle-tab[aria-pressed="true"],
+  .section-refresh-tabs .subtle-tab[aria-pressed="true"]:hover {
+    background: linear-gradient(145deg, #3a3937 0%, #25262a 100%);
+    border-color: #2c2d31;
+    color: #f8f7f5;
+    font-weight: 600;
+  }
+  html[data-theme="dark"] .section-refresh-tabs .subtle-tab[aria-pressed="true"],
+  html[data-theme="dark"] .section-refresh-tabs .subtle-tab[aria-pressed="true"]:hover {
+    background: #c8c0b4;
+    border-color: #d9d2c7;
+    color: #131418;
+  }
+  html[data-skin="sunrise"][data-theme="light"] .section-refresh-tabs .subtle-tab[aria-pressed="true"],
+  html[data-skin="sunrise"][data-theme="light"] .section-refresh-tabs .subtle-tab[aria-pressed="true"]:hover {
+    background: linear-gradient(145deg, #2e4670 0%, #1d2d4d 100%);
+    border-color: #25385c;
+    color: #f4f8ff;
+  }
+  html[data-skin="sunrise"][data-theme="dark"] .section-refresh-tabs .subtle-tab[aria-pressed="true"],
+  html[data-skin="sunrise"][data-theme="dark"] .section-refresh-tabs .subtle-tab[aria-pressed="true"]:hover {
+    background: #88b7f6;
+    border-color: #a6cbfa;
+    color: #101724;
+  }
+  html[data-skin="olive"][data-theme="light"] .section-refresh-tabs .subtle-tab[aria-pressed="true"],
+  html[data-skin="olive"][data-theme="light"] .section-refresh-tabs .subtle-tab[aria-pressed="true"]:hover {
+    background: linear-gradient(145deg, #444f45 0%, #2d352e 100%);
+    border-color: #353e36;
+    color: #f6f8f6;
+  }
+  html[data-skin="olive"][data-theme="dark"] .section-refresh-tabs .subtle-tab[aria-pressed="true"],
+  html[data-skin="olive"][data-theme="dark"] .section-refresh-tabs .subtle-tab[aria-pressed="true"]:hover {
+    background: #b5c9b8;
+    border-color: #c8d8ca;
+    color: #141b15;
+  }
+  html[data-skin="danxia"][data-theme="light"] .section-refresh-tabs .subtle-tab[aria-pressed="true"],
+  html[data-skin="danxia"][data-theme="light"] .section-refresh-tabs .subtle-tab[aria-pressed="true"]:hover {
+    background: linear-gradient(145deg, #4f352c 0%, #30201a 100%);
+    border-color: #3b2720;
+    color: #fdf7f3;
+  }
+  html[data-skin="danxia"][data-theme="dark"] .section-refresh-tabs .subtle-tab[aria-pressed="true"],
+  html[data-skin="danxia"][data-theme="dark"] .section-refresh-tabs .subtle-tab[aria-pressed="true"]:hover {
+    background: #d4a088;
+    border-color: #e4b69e;
+    color: #1b110e;
+  }
 
   /* 3 Horizontal Cluster Micro-Cards */
   .cluster-grid {
@@ -2659,6 +2757,10 @@
     font-weight: 600;
     color: var(--text-primary);
   }
+  .slider-val.slider-val-wide {
+    min-width: 98px;
+    white-space: nowrap;
+  }
 
   /* Tray Default Color Controls (Follow System + Custom Color Subtle Tabs -> Unified Native Color Wheel) */
   .custom-color-tab {
@@ -2750,10 +2852,12 @@
     pointer-events: auto;
   }
   .flyout-head {
+    position: relative;
+    z-index: 30;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     flex: 0 0 auto;
     padding-bottom: 0;
     border-bottom: none;
@@ -2789,13 +2893,173 @@
     gap: 6px;
     flex: 0 0 auto;
   }
+  .flyout-mode-picker {
+    position: relative;
+    z-index: 32;
+    display: inline-flex;
+    align-items: center;
+  }
+  .flyout-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 8px 0 9px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    color: var(--text-primary);
+    background: var(--card-bg);
+    border: 1px solid var(--card-stroke);
+    box-shadow: 0 1px 2px rgba(24, 22, 18, 0.04);
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 90ms ease;
+  }
+  .flyout-mode-btn:hover,
+  .flyout-mode-btn[aria-expanded="true"] {
+    background: var(--card-hover);
+    border-color: var(--card-stroke-hover);
+  }
+  .flyout-mode-btn:active {
+    transform: scale(0.975);
+  }
+  .flyout-mode-btn .flyout-mode-ico {
+    width: 13px;
+    height: 13px;
+    flex: 0 0 13px;
+  }
+  .flyout-mode-btn[data-mode="eco"] .flyout-mode-ico     { color: #0f7b55; }
+  .flyout-mode-btn[data-mode="balance"] .flyout-mode-ico { color: #0067c0; }
+  .flyout-mode-btn[data-mode="perf"] .flyout-mode-ico    { color: #c4314b; }
+  html[data-theme="dark"] .flyout-mode-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: none;
+  }
+  html[data-theme="dark"] .flyout-mode-btn:hover,
+  html[data-theme="dark"] .flyout-mode-btn[aria-expanded="true"] {
+    background: rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+  html[data-theme="dark"] .flyout-mode-btn[data-mode="eco"] .flyout-mode-ico     { color: #3dd69c; }
+  html[data-theme="dark"] .flyout-mode-btn[data-mode="balance"] .flyout-mode-ico { color: #58c4ff; }
+  html[data-theme="dark"] .flyout-mode-btn[data-mode="perf"] .flyout-mode-ico    { color: #fb7185; }
+  .flyout-mode-btn .skin-caret {
+    width: 11px;
+    height: 11px;
+    opacity: 0.62;
+    transition: transform 140ms ease, opacity 120ms ease;
+  }
+  .flyout-mode-btn[aria-expanded="true"] .skin-caret {
+    transform: rotate(180deg);
+    opacity: 0.92;
+  }
+  .flyout-mode-menu {
+    position: absolute;
+    top: calc(100% + 5px);
+    right: 0;
+    min-width: 148px;
+    padding: 5px;
+    border-radius: 10px;
+    background: rgba(253, 252, 249, 0.98);
+    backdrop-filter: blur(26px) saturate(1.4);
+    -webkit-backdrop-filter: blur(26px) saturate(1.4);
+    border: 1px solid rgba(24, 22, 18, 0.11);
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 60;
+  }
+  html[data-skin="sunrise"][data-theme="light"] .flyout-mode-menu { background: rgba(248, 250, 255, 0.98); border-color: rgba(28, 46, 82, 0.12); }
+  html[data-skin="olive"][data-theme="light"] .flyout-mode-menu   { background: rgba(248, 252, 248, 0.98); border-color: rgba(46, 68, 50, 0.12); }
+  html[data-skin="danxia"][data-theme="light"] .flyout-mode-menu  { background: rgba(253, 249, 246, 0.98); border-color: rgba(114, 74, 56, 0.13); }
+  html[data-theme="dark"] .flyout-mode-menu {
+    background: rgba(26, 28, 34, 0.98);
+    border-color: rgba(255, 255, 255, 0.13);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  html[data-skin="sunrise"][data-theme="dark"] .flyout-mode-menu { background: rgba(22, 28, 42, 0.98); }
+  html[data-skin="olive"][data-theme="dark"] .flyout-mode-menu   { background: rgba(28, 35, 30, 0.98); }
+  html[data-skin="danxia"][data-theme="dark"] .flyout-mode-menu  { background: rgba(34, 24, 20, 0.98); }
+  .flyout-mode-opt {
+    width: 100%;
+    height: 29px;
+    padding: 0 9px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 100ms ease, color 100ms ease;
+  }
+  .flyout-mode-opt:hover {
+    background: var(--tab-hover);
+  }
+  .flyout-mode-opt-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .flyout-mode-opt-ico {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+  }
+  .flyout-mode-opt[data-flyout-mode="eco"] .flyout-mode-opt-ico     { color: #0f7b55; }
+  .flyout-mode-opt[data-flyout-mode="balance"] .flyout-mode-opt-ico { color: #0067c0; }
+  .flyout-mode-opt[data-flyout-mode="perf"] .flyout-mode-opt-ico    { color: #c4314b; }
+  html[data-theme="dark"] .flyout-mode-opt[data-flyout-mode="eco"] .flyout-mode-opt-ico     { color: #3dd69c; }
+  html[data-theme="dark"] .flyout-mode-opt[data-flyout-mode="balance"] .flyout-mode-opt-ico { color: #58c4ff; }
+  html[data-theme="dark"] .flyout-mode-opt[data-flyout-mode="perf"] .flyout-mode-opt-ico    { color: #fb7185; }
+  .flyout-mode-opt[aria-pressed="true"] {
+    background: rgba(54, 48, 40, 0.088);
+    color: #232220;
+    font-weight: 600;
+  }
+  html[data-skin="sunrise"][data-theme="light"] .flyout-mode-opt[aria-pressed="true"] { background: rgba(46, 70, 112, 0.105); color: #24385c; }
+  html[data-skin="olive"][data-theme="light"] .flyout-mode-opt[aria-pressed="true"]   { background: rgba(68, 79, 69, 0.105); color: #29352b; }
+  html[data-skin="danxia"][data-theme="light"] .flyout-mode-opt[aria-pressed="true"]  { background: rgba(120, 72, 54, 0.110); color: #5e3526; }
+  html[data-theme="dark"] .flyout-mode-opt[aria-pressed="true"]                       { background: rgba(212, 205, 194, 0.18); color: #ece6dc; }
+  html[data-skin="sunrise"][data-theme="dark"] .flyout-mode-opt[aria-pressed="true"]  { background: rgba(148, 192, 250, 0.18); color: #e4f0ff; }
+  html[data-skin="olive"][data-theme="dark"] .flyout-mode-opt[aria-pressed="true"]    { background: rgba(186, 202, 188, 0.18); color: #eaf0ea; }
+  html[data-skin="danxia"][data-theme="dark"] .flyout-mode-opt[aria-pressed="true"]   { background: rgba(224, 178, 154, 0.18); color: #f8e4d8; }
+  .flyout-mode-opt-chk {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.84);
+    transition: opacity 140ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .flyout-mode-opt-chk svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+  }
+  .flyout-mode-opt[aria-pressed="true"] .flyout-mode-opt-chk {
+    opacity: 1;
+    transform: scale(1);
+  }
   .flyout-icon-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
-    height: 30px;
-    padding: 0 11px;
+    height: 28px;
+    padding: 0 10px;
     border-radius: 7px;
     font-size: 12px;
     font-weight: 600;
@@ -2994,25 +3258,165 @@
     height: 12px;
   }
 
-  /* Lower Half: Pure Quick Controls */
+  /* Lower Half: 3 Equal-Width Skin-Harmonized Quick Action Buttons */
   .flyout-controls {
+    position: relative;
+    z-index: 1;
     flex: 0 0 auto;
     padding-top: 0;
   }
-  .flyout-modes {
+  .flyout-actions {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
-  .flyout-modes .mode-switch-btn {
+  .flyout-act-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
     width: 100%;
     min-width: 0;
-    height: 34px;
+    height: 36px;
     padding: 0 8px;
-    gap: 5px;
     border-radius: 7px;
     font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    color: var(--text-primary);
+    background: var(--card-bg);
+    border: 1px solid var(--card-stroke);
+    box-shadow: 0 1px 2px rgba(24, 22, 18, 0.04);
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 90ms ease;
   }
+  .flyout-act-btn:hover {
+    background: var(--card-hover);
+    border-color: var(--card-stroke-hover);
+  }
+  .flyout-act-btn:active {
+    transform: scale(0.975);
+  }
+  .flyout-act-btn[hidden] {
+    display: none !important;
+  }
+  .flyout-act-ico {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+    color: var(--text-secondary);
+    transition: color 120ms ease;
+  }
+  .flyout-act-btn:hover .flyout-act-ico {
+    color: var(--text-primary);
+  }
+  .flyout-act-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html[data-theme="dark"] .flyout-act-btn {
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.028);
+    border-color: rgba(255, 255, 255, 0.085);
+    box-shadow: none;
+  }
+  html[data-theme="dark"] .flyout-act-btn .flyout-act-ico {
+    color: var(--text-tertiary);
+  }
+  html[data-theme="dark"] .flyout-act-btn:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.075);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+  html[data-theme="dark"] .flyout-act-btn:hover .flyout-act-ico {
+    color: var(--text-primary);
+  }
+  /* Active Toggle Buttons (Art14): High-contrast native 4-skin accent synced with .win-toggle & skin_palette.h */
+  .flyout-act-btn.is-toggle[aria-pressed="true"] {
+    background: linear-gradient(145deg, #3a3937 0%, #25262a 100%);
+    border-color: #2c2d31;
+    box-shadow: inset 0 1px 0 rgba(255, 252, 246, 0.16);
+    color: #f8f7f5;
+    font-weight: 600;
+  }
+  .flyout-act-btn.is-toggle[aria-pressed="true"]:hover {
+    background: linear-gradient(145deg, #454441 0%, #2f3035 100%);
+  }
+  .flyout-act-btn.is-toggle[aria-pressed="true"] .flyout-act-ico { color: #e5dfd5; }
+
+  html[data-theme="dark"] .flyout-act-btn.is-toggle[aria-pressed="true"] {
+    background: #c8c0b4;
+    border-color: #d9d2c7;
+    box-shadow: none;
+    color: #131418;
+    font-weight: 600;
+  }
+  html[data-theme="dark"] .flyout-act-btn.is-toggle[aria-pressed="true"]:hover {
+    background: #d9d2c7;
+    border-color: #e5dfd5;
+  }
+  html[data-theme="dark"] .flyout-act-btn.is-toggle[aria-pressed="true"] .flyout-act-ico { color: #131418; }
+
+  html[data-skin="sunrise"][data-theme="light"] .flyout-act-btn.is-toggle[aria-pressed="true"] {
+    background: linear-gradient(145deg, #2e4670 0%, #1d2d4d 100%);
+    border-color: #25385c;
+    color: #f4f8ff;
+  }
+  html[data-skin="sunrise"][data-theme="light"] .flyout-act-btn.is-toggle[aria-pressed="true"]:hover {
+    background: linear-gradient(145deg, #375382 0%, #24385e 100%);
+  }
+  html[data-skin="sunrise"][data-theme="light"] .flyout-act-btn.is-toggle[aria-pressed="true"] .flyout-act-ico { color: #cfe2ff; }
+  html[data-skin="sunrise"][data-theme="dark"] .flyout-act-btn.is-toggle[aria-pressed="true"] {
+    background: #88b7f6;
+    border-color: #a6cbfa;
+    color: #101724;
+  }
+  html[data-skin="sunrise"][data-theme="dark"] .flyout-act-btn.is-toggle[aria-pressed="true"]:hover {
+    background: #9cc4f9;
+    border-color: #b7d5fb;
+  }
+  html[data-skin="sunrise"][data-theme="dark"] .flyout-act-btn.is-toggle[aria-pressed="true"] .flyout-act-ico { color: #101724; }
+
+  html[data-skin="olive"][data-theme="light"] .flyout-act-btn.is-toggle[aria-pressed="true"] {
+    background: linear-gradient(145deg, #444f45 0%, #2d352e 100%);
+    border-color: #353e36;
+    color: #f6f8f6;
+  }
+  html[data-skin="olive"][data-theme="light"] .flyout-act-btn.is-toggle[aria-pressed="true"]:hover {
+    background: linear-gradient(145deg, #4f5c50 0%, #364037 100%);
+  }
+  html[data-skin="olive"][data-theme="light"] .flyout-act-btn.is-toggle[aria-pressed="true"] .flyout-act-ico { color: #d7e2d8; }
+  html[data-skin="olive"][data-theme="dark"] .flyout-act-btn.is-toggle[aria-pressed="true"] {
+    background: #b5c9b8;
+    border-color: #c8d8ca;
+    color: #141b15;
+  }
+  html[data-skin="olive"][data-theme="dark"] .flyout-act-btn.is-toggle[aria-pressed="true"]:hover {
+    background: #c4d5c6;
+    border-color: #d4e2d6;
+  }
+  html[data-skin="olive"][data-theme="dark"] .flyout-act-btn.is-toggle[aria-pressed="true"] .flyout-act-ico { color: #141b15; }
+
+  html[data-skin="danxia"][data-theme="light"] .flyout-act-btn.is-toggle[aria-pressed="true"] {
+    background: linear-gradient(145deg, #4f352c 0%, #30201a 100%);
+    border-color: #3b2720;
+    color: #fdf7f3;
+  }
+  html[data-skin="danxia"][data-theme="light"] .flyout-act-btn.is-toggle[aria-pressed="true"]:hover {
+    background: linear-gradient(145deg, #5d3f34 0%, #3b2720 100%);
+  }
+  html[data-skin="danxia"][data-theme="light"] .flyout-act-btn.is-toggle[aria-pressed="true"] .flyout-act-ico { color: #f0d2c2; }
+  html[data-skin="danxia"][data-theme="dark"] .flyout-act-btn.is-toggle[aria-pressed="true"] {
+    background: #d4a088;
+    border-color: #e4b69e;
+    color: #1b110e;
+  }
+  html[data-skin="danxia"][data-theme="dark"] .flyout-act-btn.is-toggle[aria-pressed="true"]:hover {
+    background: #e2b59e;
+    border-color: #ecc6b2;
+  }
+  html[data-skin="danxia"][data-theme="dark"] .flyout-act-btn.is-toggle[aria-pressed="true"] .flyout-act-ico { color: #1b110e; }
 
   /* Tray Right-Click Context Menu */
   .tray-menu {
@@ -4068,7 +4472,7 @@
     position: absolute;
     left: 0;
     right: 0;
-    bottom: calc(100% + 6px);
+    top: calc(100% + 6px);
     padding: 5px;
     border-radius: 10px;
     background: rgba(253, 252, 249, 0.98);
@@ -5719,6 +6123,7 @@
   html[data-style="mica"] #page-power .hero-stage,
   html[data-style="mica"] #page-battery .hero-stage,
   html[data-style="mica"] #page-touchpad .hero-stage,
+  html[data-style="mica"] #page-display .hero-stage,
   html[data-style="mica"] #page-camera .hero-stage,
   html[data-style="mica"] #page-appearance .hero-stage {
     padding: 14px 38px 47px !important;
@@ -5733,6 +6138,7 @@
   html[data-style="mica"] #page-power .hero-header,
   html[data-style="mica"] #page-battery .hero-header,
   html[data-style="mica"] #page-touchpad .hero-header,
+  html[data-style="mica"] #page-display .hero-header,
   html[data-style="mica"] #page-camera .hero-header,
   html[data-style="mica"] #page-appearance .hero-header {
     height: 38px !important;
@@ -5756,6 +6162,7 @@
   html[data-style="mica"] #page-power .content-sections,
   html[data-style="mica"] #page-battery .content-sections,
   html[data-style="mica"] #page-touchpad .content-sections,
+  html[data-style="mica"] #page-display .content-sections,
   html[data-style="mica"] #page-camera .content-sections,
   html[data-style="mica"] #page-appearance .content-sections {
     padding-top: 0 !important;
@@ -6211,6 +6618,48 @@
     font-weight: 600 !important;
     box-shadow: none !important;
   }
+  /* Overview Quick Controls Header Refresh Rate (Flush 26px Segmented Track + Skin Accent Selected) */
+  html[data-style="mica"] .subtle-tabs.section-refresh-tabs {
+    height: 26px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    border-radius: 5px !important;
+    background: rgba(54, 46, 36, 0.060) !important;
+    border: 0 !important;
+    box-shadow: inset 0 0 0 1px rgba(54, 46, 36, 0.085) !important;
+  }
+  html[data-style="mica"][data-skin="sunrise"][data-theme="light"] .subtle-tabs.section-refresh-tabs {
+    background: rgba(28, 46, 82, 0.055) !important;
+    box-shadow: inset 0 0 0 1px rgba(28, 46, 82, 0.085) !important;
+  }
+  html[data-style="mica"][data-skin="olive"][data-theme="light"] .subtle-tabs.section-refresh-tabs {
+    background: rgba(44, 64, 48, 0.058) !important;
+    box-shadow: inset 0 0 0 1px rgba(44, 64, 48, 0.090) !important;
+  }
+  html[data-style="mica"][data-skin="danxia"][data-theme="light"] .subtle-tabs.section-refresh-tabs {
+    background: rgba(108, 68, 50, 0.065) !important;
+    box-shadow: inset 0 0 0 1px rgba(108, 68, 50, 0.098) !important;
+  }
+  html[data-style="mica"][data-theme="dark"] .subtle-tabs.section-refresh-tabs {
+    background: rgba(255, 255, 255, 0.055) !important;
+    box-shadow: inset 0 0 0 1px var(--w11-card-bd) !important;
+  }
+  html[data-style="mica"] .subtle-tabs.section-refresh-tabs .subtle-tab {
+    height: 26px !important;
+    padding: 0 10px !important;
+    border-radius: 5px !important;
+    font-size: 12px !important;
+    box-shadow: none !important;
+  }
+  html[data-style="mica"] .subtle-tabs.section-refresh-tabs .subtle-tab[aria-pressed="true"],
+  html[data-style="mica"] .subtle-tabs.section-refresh-tabs .subtle-tab[aria-pressed="true"]:hover {
+    background: var(--w11-accent) !important;
+    background-image: none !important;
+    border: 1px solid var(--w11-accent) !important;
+    color: var(--w11-accent-txt) !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+  }
 
   /* Hero Mode Switch: quiet matte unselected + restored low-saturation semantic colors on active */
   html[data-style="mica"] .mode-switch {
@@ -6410,6 +6859,9 @@
     position: relative;
     z-index: 2;
   }
+  .tray-flyout > .flyout-head {
+    z-index: 30;
+  }
   html[data-skin="olive"] .window::after,
   html[data-skin="olive"] .tray-flyout::after {
     display: block;
@@ -6457,6 +6909,89 @@
     border: 1px solid var(--w11-card-bd) !important;
     border-radius: 6px !important;
     box-shadow: none !important;
+  }
+  html[data-style="mica"] .flyout-mode-btn {
+    border-radius: 5px !important;
+    background: var(--w11-ctrl-bg) !important;
+    border: 1px solid var(--w11-ctrl-bd) !important;
+    border-bottom-color: var(--w11-ctrl-bd-b) !important;
+    color: var(--text-primary) !important;
+    box-shadow: none !important;
+  }
+  html[data-style="mica"] .flyout-mode-btn:hover,
+  html[data-style="mica"] .flyout-mode-btn[aria-expanded="true"] {
+    background: var(--w11-card-hov) !important;
+  }
+  html[data-style="mica"] .flyout-mode-btn[data-mode="eco"] .flyout-mode-ico     { color: var(--w11-eco-line) !important; }
+  html[data-style="mica"] .flyout-mode-btn[data-mode="balance"] .flyout-mode-ico { color: var(--w11-bal-line) !important; }
+  html[data-style="mica"] .flyout-mode-btn[data-mode="perf"] .flyout-mode-ico    { color: var(--w11-perf-line) !important; }
+  html[data-style="mica"] .flyout-mode-menu {
+    border-radius: 8px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16) !important;
+  }
+  html[data-style="mica"][data-theme="dark"] .flyout-mode-menu {
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.50) !important;
+  }
+  html[data-style="mica"] .flyout-mode-opt[data-flyout-mode="eco"] .flyout-mode-opt-ico     { color: var(--w11-eco-line) !important; }
+  html[data-style="mica"] .flyout-mode-opt[data-flyout-mode="balance"] .flyout-mode-opt-ico { color: var(--w11-bal-line) !important; }
+  html[data-style="mica"] .flyout-mode-opt[data-flyout-mode="perf"] .flyout-mode-opt-ico    { color: var(--w11-perf-line) !important; }
+  html[data-style="mica"] .flyout-mode-opt[aria-pressed="true"] {
+    background: var(--w11-sub-act-bg) !important;
+    color: var(--w11-sub-act-txt) !important;
+  }
+  html[data-style="mica"] .flyout-act-btn {
+    border-radius: 5px !important;
+    background: var(--w11-ctrl-bg) !important;
+    background-image: none !important;
+    border: 1px solid var(--w11-ctrl-bd) !important;
+    border-bottom-color: var(--w11-ctrl-bd-b) !important;
+    color: var(--text-primary) !important;
+    box-shadow: none !important;
+  }
+  html[data-style="mica"] .flyout-act-btn:hover {
+    background: var(--w11-card-hov) !important;
+    box-shadow: none !important;
+  }
+  html[data-style="mica"] .flyout-act-btn .flyout-act-ico {
+    color: var(--text-secondary) !important;
+  }
+  html[data-style="mica"] .flyout-act-btn:hover .flyout-act-ico {
+    color: var(--w11-accent) !important;
+  }
+  html[data-style="mica"][data-theme="dark"] .flyout-act-btn {
+    background: rgba(255, 255, 255, 0.028) !important;
+    border-color: rgba(255, 255, 255, 0.085) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.115) !important;
+    color: var(--text-secondary) !important;
+  }
+  html[data-style="mica"][data-theme="dark"] .flyout-act-btn .flyout-act-ico {
+    color: var(--text-tertiary) !important;
+  }
+  html[data-style="mica"][data-theme="dark"] .flyout-act-btn:hover {
+    background: rgba(255, 255, 255, 0.075) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    color: var(--text-primary) !important;
+  }
+  html[data-style="mica"][data-theme="dark"] .flyout-act-btn:hover .flyout-act-ico {
+    color: var(--w11-accent) !important;
+  }
+  /* Active Toggle Buttons (Mica): Single calibrated skin accent (--w11-accent) */
+  html[data-style="mica"] .flyout-act-btn.is-toggle[aria-pressed="true"] {
+    background: var(--w11-accent) !important;
+    background-image: none !important;
+    border-color: var(--w11-accent) !important;
+    border-bottom-color: var(--w11-accent) !important;
+    color: var(--w11-accent-txt) !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+  }
+  html[data-style="mica"] .flyout-act-btn.is-toggle[aria-pressed="true"]:hover {
+    background: var(--w11-accent-hov) !important;
+    border-color: var(--w11-accent-hov) !important;
+    border-bottom-color: var(--w11-accent-hov) !important;
+  }
+  html[data-style="mica"] .flyout-act-btn.is-toggle[aria-pressed="true"] .flyout-act-ico {
+    color: var(--w11-accent-txt) !important;
   }
   html[data-style="mica"] .flyout-icon-btn {
     border-radius: 5px !important;
@@ -6606,6 +7141,9 @@
   html[lang="en"] .settings-tag,
   html[lang="en"] .settings-action-btn:not(.hotkey-capture-btn),
   html[lang="en"] .flyout-icon-btn,
+  html[lang="en"] .flyout-mode-btn,
+  html[lang="en"] .flyout-mode-opt,
+  html[lang="en"] .flyout-act-btn,
   html[lang="en"] .fnkey-select-btn,
   html[lang="en"] .fnkey-opt,
   html[lang="en"] .skin-opt-name,
@@ -6682,9 +7220,13 @@
     padding: 0 9px;
     gap: 4px;
   }
-  html[lang="en"] .flyout-icon-btn.is-toggle {
-    min-width: 64px;
-    padding: 0 9px;
+  html[lang="en"] .flyout-mode-btn {
+    padding: 0 7px 0 8px;
+    gap: 4px;
+  }
+  html[lang="en"] .flyout-act-btn {
+    padding: 0 7px;
+    font-size: 12px;
   }
   html[lang="en"] .settings-row-ctrl .subtle-tabs {
     gap: 6px;
@@ -7330,6 +7872,10 @@
     <rect x="4.8" y="4.0" width="3.6" height="12.0" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
     <rect x="11.6" y="4.0" width="3.6" height="12.0" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
   </symbol>
+  <symbol id="i-warm" viewBox="0 0 20 20">
+    <path d="M2.2 10C3.85 6.55 6.7 4.7 10 4.7C13.3 4.7 16.15 6.55 17.8 10C16.15 13.45 13.3 15.3 10 15.3C6.7 15.3 3.85 13.45 2.2 10Z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>
+    <circle cx="10" cy="10" r="2.65" fill="none" stroke="currentColor" stroke-width="1.45"/>
+  </symbol>
 </svg>
 <aside class="tray-flyout is-open" id="tray-flyout" aria-label="EchoTurboX 托盘快捷面板" aria-hidden="false">
     <div class="flyout-head">
@@ -7337,14 +7883,36 @@
         <span class="flyout-brand-name wm" aria-label="EchoTurboX"><span class="wm-echo">Echo</span><span class="wm-turbo">Turbo</span><svg class="wm-iso-x" aria-hidden="false"><use href="#iso-x-mark"></use></svg></span>
       </div>
       <div class="flyout-head-actions">
-        <button type="button" class="flyout-icon-btn is-secondary is-toggle" id="flyout-hdr-btn" aria-pressed="false" title="当前 SDR · 点击开启 HDR">
-          <svg class="icon xs" aria-hidden="false"><use href="#i-sun"></use></svg>
-          <span id="flyout-hdr-label">SDR</span>
-        </button>
-        <button type="button" class="flyout-icon-btn is-secondary" id="flyout-blank-btn" data-i18n-title="act.quickBlank" title="一键息屏">
-          <svg class="icon xs" aria-hidden="false"><use href="#i-moon"></use></svg>
-          <span data-i18n="fly.blank">息屏</span>
-        </button>
+        <div class="flyout-mode-picker" id="flyout-mode-picker">
+          <button type="button" class="flyout-mode-btn" id="flyout-mode-btn" data-mode="balance" aria-haspopup="menu" aria-expanded="false" data-i18n-title="fly.modeTitle" title="切换性能档位">
+            <svg class="icon xs flyout-mode-ico" aria-hidden="false"><use id="flyout-mode-icon" href="#i-ft-balance"></use></svg>
+            <span id="flyout-mode-label">自动均衡</span>
+            <svg class="skin-caret" viewBox="0 0 12 12" fill="none" aria-hidden="false"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="flyout-mode-menu" id="flyout-mode-menu" role="menu" aria-label="性能档位" hidden>
+            <button type="button" class="flyout-mode-opt" data-flyout-mode="eco" aria-pressed="false" role="menuitemradio">
+              <span class="flyout-mode-opt-left">
+                <svg class="flyout-mode-opt-ico" aria-hidden="false"><use href="#i-ft-eco"></use></svg>
+                <span data-i18n="mode.eco">静音节能</span>
+              </span>
+              <span class="flyout-mode-opt-chk" aria-hidden="false"><svg viewBox="0 0 14 14" fill="none"><path d="M3.1 7.3L5.8 10.0L11.0 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+            <button type="button" class="flyout-mode-opt" data-flyout-mode="balance" aria-pressed="true" role="menuitemradio">
+              <span class="flyout-mode-opt-left">
+                <svg class="flyout-mode-opt-ico" aria-hidden="false"><use href="#i-ft-balance"></use></svg>
+                <span data-i18n="mode.balance">自动均衡</span>
+              </span>
+              <span class="flyout-mode-opt-chk" aria-hidden="false"><svg viewBox="0 0 14 14" fill="none"><path d="M3.1 7.3L5.8 10.0L11.0 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+            <button type="button" class="flyout-mode-opt" data-flyout-mode="perf" aria-pressed="false" role="menuitemradio">
+              <span class="flyout-mode-opt-left">
+                <svg class="flyout-mode-opt-ico" aria-hidden="false"><use href="#i-ft-perf"></use></svg>
+                <span data-i18n="mode.perf">极致性能</span>
+              </span>
+              <span class="flyout-mode-opt-chk" aria-hidden="false"><svg viewBox="0 0 14 14" fill="none"><path d="M3.1 7.3L5.8 10.0L11.0 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+          </div>
+        </div>
         <button type="button" class="flyout-icon-btn" id="flyout-open-btn" data-i18n-title="fly.openTitle" title="打开主界面">
           <svg class="icon xs" aria-hidden="false"><use href="#i-open"></use></svg>
           <span data-i18n="fly.open">主界面</span>
@@ -7387,18 +7955,18 @@
     </div>
 
     <div class="flyout-controls">
-      <div class="flyout-modes" role="group" aria-label="快捷性能档位">
-        <button type="button" class="mode-switch-btn" data-mode-btn="eco" aria-pressed="false">
-          <svg class="mode-ico" aria-hidden="false"><use href="#i-quiet"></use></svg>
-          <span data-i18n="mode.eco">静音节能</span>
+      <div class="flyout-actions" role="group" aria-label="快捷显示与护眼控制">
+        <button type="button" class="flyout-act-btn is-toggle" id="flyout-hdr-btn" aria-pressed="false" title="当前 SDR · 点击开启 HDR">
+          <svg class="icon flyout-act-ico" aria-hidden="false"><use href="#i-sun"></use></svg>
+          <span class="flyout-act-label" id="flyout-hdr-label">HDR</span>
         </button>
-        <button type="button" class="mode-switch-btn" data-mode-btn="balance" aria-pressed="true">
-          <svg class="mode-ico" aria-hidden="false"><use href="#i-gauge"></use></svg>
-          <span data-i18n="mode.balance">自动均衡</span>
+        <button type="button" class="flyout-act-btn is-toggle" id="flyout-warm-btn" aria-pressed="false" title="当前关闭 · 点击开启暖色护眼">
+          <svg class="icon flyout-act-ico" aria-hidden="false"><use href="#i-warm"></use></svg>
+          <span class="flyout-act-label" id="flyout-warm-label">暖色护眼</span>
         </button>
-        <button type="button" class="mode-switch-btn" data-mode-btn="perf" aria-pressed="false">
-          <svg class="mode-ico" aria-hidden="false"><use href="#i-flash"></use></svg>
-          <span data-i18n="mode.perf">极致性能</span>
+        <button type="button" class="flyout-act-btn is-instant" id="flyout-blank-btn" data-i18n-title="act.quickBlank" title="一键息屏">
+          <svg class="icon flyout-act-ico" aria-hidden="false"><use href="#i-moon"></use></svg>
+          <span class="flyout-act-label" data-i18n="fly.blankTile">一键息屏</span>
         </button>
       </div>
     </div>
@@ -7436,7 +8004,8 @@
       'nav.power': '电源与调度',
       'nav.battery': '电池与存储',
       'nav.touchpad': '压感触控板',
-      'nav.camera': '摄像头与其他',
+      'nav.display': '屏幕与护眼',
+      'nav.camera': '摄像头与按键',
       'nav.appearance': '外观与系统',
       'mode.eco': '静音节能',
       'mode.balance': '自动均衡',
@@ -7464,6 +8033,7 @@
       'ov.touchGestures': '触控板手势',
       'ov.displayHdr': '屏幕 HDR',
       'ov.refreshRate': '刷新率',
+      'act.warmCare': '暖色护眼',
       'act.quickBlank': '一键息屏',
       'pwr.profiles': '供电档位',
       'pwr.ac': '接通电源',
@@ -7579,6 +8149,10 @@
       'oled.conflict': '{k} 已被占用',
       'oled.triggerRow': '立即进入息屏',
       'oled.triggerBtn': '一键息屏',
+      'warm.section': '暖色护眼',
+      'warm.enable': '开启暖色护眼',
+      'warm.strength': '暖色强度',
+      'warm.nightLightConflict': '系统夜间模式已开启，可能叠加偏暖',
       'fn.section': '荣耀功能键',
       'fn.disable': '停用接管',
       'fn.enable': '启用接管',
@@ -7586,6 +8160,7 @@
       'fn.open_main': '呼出 EchoTurboX',
       'fn.quick_blank': '一键息屏',
       'fn.toggle_hdr': '切换 HDR',
+      'fn.toggle_warm': '切换暖色护眼',
       'fn.taskmgr': '任务管理器',
       'fn.print_screen': 'PrintScreen',
       'fn.snipping': '系统截图',
@@ -7612,11 +8187,19 @@
       'sys.resetDone': '已重置',
       'fly.hdrToOn': '当前 SDR · 点击开启 HDR',
       'fly.hdrToOff': '当前 HDR · 点击切回 SDR',
+      'fly.modeTitle': '切换性能档位',
+      'fly.warm': '暖色护眼',
+      'fly.warmActive': '暖色 {pct}%',
+      'fly.warmOff': '已关闭',
+      'fly.warmToOn': '当前关闭 · 点击开启暖色护眼',
+      'fly.warmToOff': '暖色护眼 {pct}% · 点击关闭',
       'fly.blank': '息屏',
+      'fly.blankTile': '一键息屏',
       'fly.open': '主界面',
       'fly.openTitle': '打开主界面',
       'menu.open': '打开主窗口',
       'menu.hdr': 'HDR 显示',
+      'menu.warm': '暖色护眼',
       'menu.color': '自定义托盘颜色...',
       'menu.resetTemp': '重置最高 / 最低温度',
       'menu.exit': '退出 EchoTurboX',
@@ -7667,7 +8250,8 @@
       'nav.power': 'Power & Tuning',
       'nav.battery': 'Battery & Storage',
       'nav.touchpad': 'Haptic Touchpad',
-      'nav.camera': 'Camera & More',
+      'nav.display': 'Display & Eye Care',
+      'nav.camera': 'Camera & Keys',
       'nav.appearance': 'Appearance',
       'mode.eco': 'Quiet',
       'mode.balance': 'Balanced',
@@ -7695,6 +8279,7 @@
       'ov.touchGestures': 'Touchpad Gestures',
       'ov.displayHdr': 'Display HDR',
       'ov.refreshRate': 'Refresh',
+      'act.warmCare': 'Warm Eye Care',
       'act.quickBlank': 'Blank Screen',
       'pwr.profiles': 'Power Profiles',
       'pwr.ac': 'Plugged in',
@@ -7810,6 +8395,10 @@
       'oled.conflict': '{k} is in use',
       'oled.triggerRow': 'Blank screen now',
       'oled.triggerBtn': 'Blank Now',
+      'warm.section': 'Warm Eye Care',
+      'warm.enable': 'Enable warm eye care',
+      'warm.strength': 'Warmth strength',
+      'warm.nightLightConflict': 'Windows Night Light is on; warmth may stack',
       'fn.section': 'HONOR Function Keys',
       'fn.disable': 'Disable Remap',
       'fn.enable': 'Enable Remap',
@@ -7817,6 +8406,7 @@
       'fn.open_main': 'Toggle EchoTurboX',
       'fn.quick_blank': 'Blank Screen',
       'fn.toggle_hdr': 'Toggle HDR',
+      'fn.toggle_warm': 'Toggle Warm Eye Care',
       'fn.taskmgr': 'Task Manager',
       'fn.print_screen': 'Print Screen',
       'fn.snipping': 'Snipping Tool',
@@ -7843,11 +8433,19 @@
       'sys.resetDone': 'Reset!',
       'fly.hdrToOn': 'SDR · Click to enable HDR',
       'fly.hdrToOff': 'HDR · Click to switch to SDR',
+      'fly.modeTitle': 'Switch performance mode',
+      'fly.warm': 'Warm Care',
+      'fly.warmActive': 'Warm {pct}%',
+      'fly.warmOff': 'Off',
+      'fly.warmToOn': 'Off · Click to enable warm eye care',
+      'fly.warmToOff': 'Warm eye care {pct}% · Click to turn off',
       'fly.blank': 'Blank',
+      'fly.blankTile': 'Blank',
       'fly.open': 'Open',
       'fly.openTitle': 'Open main window',
       'menu.open': 'Open EchoTurboX',
       'menu.hdr': 'HDR Display',
+      'menu.warm': 'Warm Eye Care',
       'menu.color': 'Custom Tray Color...',
       'menu.resetTemp': 'Reset Min / Max Temp',
       'menu.exit': 'Exit EchoTurboX',
@@ -7878,11 +8476,24 @@
 
   const UI_STYLE_KEY = 'echoturbox.uiStyle';
   const LANG_KEY     = 'echoturbox.lang';
+  const MODE_ICONS   = { eco: '#i-ft-eco', balance: '#i-ft-balance', perf: '#i-ft-perf', paused: '#i-ft-paused' };
   let curLang = 'zh-CN';
-  const t = (key) => {
+  const t = (key, vars) => {
     const dict = I18N[curLang] || I18N['zh-CN'];
-    return (dict[key] !== undefined) ? dict[key] : ((I18N['zh-CN'][key] !== undefined) ? I18N['zh-CN'][key] : key);
+    let s = (dict[key] !== undefined) ? dict[key] : ((I18N['zh-CN'][key] !== undefined) ? I18N['zh-CN'][key] : key);
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, String(v));
+    }
+    return s;
   };
+  const modeLabel = (m) => t(`mode.${m || 'balance'}`);
+
+  function closeFlyoutModeMenu() {
+    const m = $('flyout-mode-menu');
+    const b = $('flyout-mode-btn');
+    if (m) m.hidden = true;
+    if (b) b.setAttribute('aria-expanded', 'false');
+  }
 
   function applyLanguage(lang) {
     const next = (lang === 'en') ? 'en' : 'zh-CN';
@@ -7898,13 +8509,7 @@
       el.setAttribute('aria-label', t(el.dataset.i18nAria));
     });
     if (lastData) {
-      const flyHdr = $('flyout-hdr-btn');
-      if (flyHdr) {
-        const hdrOn = !!lastData.hdrSupported && !!lastData.hdrEnabled;
-        const tip = hdrOn ? t('fly.hdrToOff') : t('fly.hdrToOn');
-        flyHdr.title = tip;
-        flyHdr.setAttribute('aria-label', tip);
-      }
+      applySnapshot(lastData);
     }
   }
 
@@ -7964,6 +8569,18 @@
     $('flyout-temp').textContent  = d.pkgTempValid ? Number(d.pkgTemp).toFixed(1) : '--';
     $('flyout-power').textContent = d.heroPowerValid ? Number(d.heroPowerW).toFixed(2) : '--';
 
+    const flyModeBtn = $('flyout-mode-btn');
+    if (flyModeBtn) {
+      flyModeBtn.dataset.mode = mode;
+      const flyModeIco = $('flyout-mode-icon');
+      if (flyModeIco) flyModeIco.setAttribute('href', MODE_ICONS[mode] || '#i-ft-balance');
+      const flyModeLbl = $('flyout-mode-label');
+      if (flyModeLbl) flyModeLbl.textContent = modeLabel(mode);
+    }
+    document.querySelectorAll('[data-flyout-mode]').forEach((opt) => {
+      opt.setAttribute('aria-pressed', String(opt.dataset.flyoutMode === mode));
+    });
+
     const flyHdr = $('flyout-hdr-btn');
     if (flyHdr) {
       const hdrSup = !!d.hdrSupported;
@@ -7974,14 +8591,20 @@
       flyHdr.title = tip;
       flyHdr.setAttribute('aria-label', tip);
       const lbl = $('flyout-hdr-label');
-      if (lbl) lbl.textContent = hdrOn ? 'HDR' : 'SDR';
+      if (lbl) lbl.textContent = 'HDR';
     }
-    const flyBlank = $('flyout-blank-btn');
-    if (flyBlank) flyBlank.hidden = !d.quickBlankEnabled;
 
-    document.querySelectorAll('[data-mode-btn]').forEach((btn) => {
-      btn.setAttribute('aria-pressed', String(btn.dataset.modeBtn === mode));
-    });
+    const flyWarm = $('flyout-warm-btn');
+    if (flyWarm) {
+      const warmOn  = !!d.warmEnabled;
+      const warmPct = Math.max(1, Math.min(100, Math.round(Number(d.warmStrength ?? 30))));
+      flyWarm.setAttribute('aria-pressed', String(warmOn));
+      const wtip = warmOn ? t('fly.warmToOff', { pct: warmPct }) : t('fly.warmToOn');
+      flyWarm.title = wtip;
+      flyWarm.setAttribute('aria-label', wtip);
+      const wlbl = $('flyout-warm-label');
+      if (wlbl) wlbl.textContent = warmOn ? t('fly.warmActive', { pct: warmPct }) : t('fly.warm');
+    }
 
     const clusters = d.clusters || [];
     for (let idx = 0; idx < 3; idx++) {
@@ -7993,17 +8616,58 @@
     }
   }
 
-  $('flyout-open-btn').addEventListener('click', () => post({ cmd: 'openMainWindow' }));
-  $('flyout-blank-btn').addEventListener('click', () => post({ cmd: 'triggerQuickBlank' }));
+  const flyModeBtnEl = $('flyout-mode-btn');
+  if (flyModeBtnEl) {
+    flyModeBtnEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const menu = $('flyout-mode-menu');
+      const willOpen = menu && menu.hidden;
+      closeFlyoutModeMenu();
+      if (willOpen && menu) {
+        menu.hidden = false;
+        flyModeBtnEl.setAttribute('aria-expanded', 'true');
+      }
+    });
+  }
+  document.querySelectorAll('[data-flyout-mode]').forEach((opt) => {
+    opt.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeFlyoutModeMenu();
+      post({ cmd: 'setMode', value: opt.dataset.flyoutMode });
+    });
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.flyout-mode-picker')) closeFlyoutModeMenu();
+  }, true);
+  window.addEventListener('blur', closeFlyoutModeMenu);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) closeFlyoutModeMenu();
+  });
+
+  $('flyout-open-btn').addEventListener('click', () => {
+    closeFlyoutModeMenu();
+    post({ cmd: 'openMainWindow' });
+  });
+  $('flyout-blank-btn').addEventListener('click', () => {
+    closeFlyoutModeMenu();
+    post({ cmd: 'triggerQuickBlank' });
+  });
   $('flyout-hdr-btn').addEventListener('click', () => {
     if (!lastData || !lastData.hdrSupported) return;
     post({ cmd: 'setHdrEnabled', value: !lastData.hdrEnabled });
   });
-  document.querySelectorAll('[data-mode-btn]').forEach((btn) => {
-    btn.addEventListener('click', () => post({ cmd: 'setMode', value: btn.dataset.modeBtn }));
-  });
+  const flyWarmBtnEl = $('flyout-warm-btn');
+  if (flyWarmBtnEl) {
+    flyWarmBtnEl.addEventListener('click', () => {
+      post({ cmd: 'setWarmEnabled', value: !(lastData && lastData.warmEnabled) });
+    });
+  }
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') post({ cmd: 'hideFlyout' });
+    if (e.key === 'Escape') {
+      const m = $('flyout-mode-menu');
+      if (m && !m.hidden) closeFlyoutModeMenu();
+      else post({ cmd: 'hideFlyout' });
+    }
   });
 
   if (window.chrome && window.chrome.webview) {

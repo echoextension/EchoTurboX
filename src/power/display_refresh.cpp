@@ -42,10 +42,11 @@ bool DisplayRefreshController::IsInternalTechnology(DISPLAYCONFIG_VIDEO_OUTPUT_T
            tech == DISPLAYCONFIG_OUTPUT_TECHNOLOGY_LVDS;
 }
 
-bool DisplayRefreshController::FindInternalPanelDevice(std::wstring& outGdiDevice, std::wstring& outMonitorPath, bool& outSoleActive) const {
+bool DisplayRefreshController::FindInternalPanelDevice(std::wstring& outGdiDevice, std::wstring& outMonitorPath, bool& outIndependent, UINT32* outActivePaths) const {
     outGdiDevice.clear();
     outMonitorPath.clear();
-    outSoleActive = false;
+    outIndependent = false;
+    if (outActivePaths) *outActivePaths = 0;
 
     UINT32 numPaths = 0, numModes = 0;
     if (GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, &numPaths, &numModes) != ERROR_SUCCESS || numPaths == 0) {
@@ -56,6 +57,7 @@ bool DisplayRefreshController::FindInternalPanelDevice(std::wstring& outGdiDevic
     if (QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS, &numPaths, paths.data(), &numModes, modes.data(), nullptr) != ERROR_SUCCESS) {
         return false;
     }
+    if (outActivePaths) *outActivePaths = numPaths;
 
     int internalIdx = -1;
     for (UINT32 i = 0; i < numPaths; ++i) {
@@ -66,11 +68,27 @@ bool DisplayRefreshController::FindInternalPanelDevice(std::wstring& outGdiDevic
     }
     if (internalIdx < 0) return false;
 
+    const LUID   srcAdapter = paths[internalIdx].sourceInfo.adapterId;
+    const UINT32 srcId      = paths[internalIdx].sourceInfo.id;
+
+    // Distinguish Extended vs Clone: internal panel is independent iff no other active path shares its source.
+    bool isCloned = false;
+    for (UINT32 i = 0; i < numPaths; ++i) {
+        if (static_cast<int>(i) == internalIdx) continue;
+        const auto& other = paths[i].sourceInfo;
+        if (other.adapterId.LowPart == srcAdapter.LowPart &&
+            other.adapterId.HighPart == srcAdapter.HighPart &&
+            other.id == srcId) {
+            isCloned = true;
+            break;
+        }
+    }
+
     DISPLAYCONFIG_SOURCE_DEVICE_NAME srcName{};
     srcName.header.type      = DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME;
     srcName.header.size      = sizeof(srcName);
-    srcName.header.adapterId = paths[internalIdx].sourceInfo.adapterId;
-    srcName.header.id        = paths[internalIdx].sourceInfo.id;
+    srcName.header.adapterId = srcAdapter;
+    srcName.header.id        = srcId;
     if (DisplayConfigGetDeviceInfo(&srcName.header) == ERROR_SUCCESS) {
         outGdiDevice = srcName.viewGdiDeviceName;
     }
@@ -84,14 +102,14 @@ bool DisplayRefreshController::FindInternalPanelDevice(std::wstring& outGdiDevic
         outMonitorPath = tgtName.monitorDevicePath;
     }
 
-    outSoleActive = (numPaths == 1);
+    outIndependent = !isCloned && !outGdiDevice.empty();
     return !outGdiDevice.empty();
 }
 
-bool DisplayRefreshController::IsSoleActiveDisplayInternal(std::wstring* outGdiDevice) const {
+bool DisplayRefreshController::IsInternalPanelIndependent(std::wstring* outGdiDevice, UINT32* outActivePaths) const {
     std::wstring gdi, monPath;
-    bool sole = false;
-    if (!FindInternalPanelDevice(gdi, monPath, sole) || !sole) {
+    bool independent = false;
+    if (!FindInternalPanelDevice(gdi, monPath, independent, outActivePaths) || !independent) {
         return false;
     }
     if (!internalMonitorPath_.empty() && !monPath.empty() && monPath != internalMonitorPath_) {
@@ -102,8 +120,8 @@ bool DisplayRefreshController::IsSoleActiveDisplayInternal(std::wstring* outGdiD
 }
 
 bool DisplayRefreshController::Initialize() {
-    bool sole = false;
-    hasInternalPanel_ = FindInternalPanelDevice(internalDevice_, internalMonitorPath_, sole);
+    bool independent = false;
+    hasInternalPanel_ = FindInternalPanelDevice(internalDevice_, internalMonitorPath_, independent);
     if (!hasInternalPanel_) return false;
 
     DEVMODEW cur{};
@@ -137,10 +155,23 @@ bool DisplayRefreshController::Initialize() {
     return true;
 }
 
+void DisplayRefreshController::OnDisplayTopologyChanged() {
+    if (!hasInternalPanel_ || lowHz_ <= 0 || highHz_ <= lowHz_) {
+        Initialize();
+        return;
+    }
+    std::wstring gdi, monPath;
+    bool independent = false;
+    if (FindInternalPanelDevice(gdi, monPath, independent)) {
+        internalDevice_ = gdi;
+        if (!monPath.empty()) internalMonitorPath_ = monPath;
+    }
+}
+
 int DisplayRefreshController::CurrentHz() const {
     std::wstring dev, monPath;
-    bool sole = false;
-    if (FindInternalPanelDevice(dev, monPath, sole)) {
+    bool independent = false;
+    if (FindInternalPanelDevice(dev, monPath, independent)) {
         DEVMODEW cur{};
         cur.dmSize = sizeof(cur);
         if (EnumDisplaySettingsW(dev.c_str(), ENUM_CURRENT_SETTINGS, &cur)) {
@@ -163,7 +194,7 @@ bool DisplayRefreshController::IsFullscreenOrPresentationActive() {
 bool DisplayRefreshController::ApplyHz(int targetHz, bool isAuto) {
     if (!SupportsDualHz() || targetHz <= 0) return false;
     std::wstring dev;
-    if (!IsSoleActiveDisplayInternal(&dev)) return false;
+    if (!IsInternalPanelIndependent(&dev)) return false;
 
     DEVMODEW cur{};
     cur.dmSize = sizeof(cur);
@@ -184,7 +215,7 @@ bool DisplayRefreshController::ApplyHz(int targetHz, bool isAuto) {
 
 bool DisplayRefreshController::SetManualHz(int hz) {
     // Contract Q4: one-shot override for the current power session; does NOT modify auto60OnBattery
-    if (!IsSoleActiveDisplayInternal()) return false;
+    if (!SupportsDualHz()) return false;
     int target = (hz <= lowHz_) ? lowHz_ : highHz_;
     manualOverride_ = true;
     autoChanged_    = false;
@@ -203,7 +234,7 @@ void DisplayRefreshController::OnAuto60Toggled(const AppSettings& settings, bool
 }
 
 void DisplayRefreshController::Update(const AppSettings& settings, bool onBattery, bool forceImmediate) {
-    if (!SupportsDualHz()) return;
+    if (!hasInternalPanel_ || lowHz_ <= 0 || highHz_ <= lowHz_) return;
 
     // Reset one-shot manual override whenever AC/DC power state flips
     if (!hasLastPowerSrc_ || lastPowerSource_ != onBattery) {
@@ -220,7 +251,7 @@ void DisplayRefreshController::Update(const AppSettings& settings, bool onBatter
     }
 
     if (manualOverride_ && !forceImmediate) return;
-    if (!IsSoleActiveDisplayInternal()) return;
+    if (!IsInternalPanelIndependent()) return;
     if (IsFullscreenOrPresentationActive()) return;
 
     ULONGLONG now = GetTickCount64();
@@ -237,7 +268,7 @@ void DisplayRefreshController::Update(const AppSettings& settings, bool onBatter
 }
 
 void DisplayRefreshController::RestoreOriginal() {
-    if (autoChanged_ && originalHz_ > 0 && IsSoleActiveDisplayInternal()) {
+    if (autoChanged_ && originalHz_ > 0 && IsInternalPanelIndependent()) {
         if (ApplyHz(originalHz_, false)) {
             autoChanged_ = false;
         }
@@ -341,12 +372,16 @@ bool DisplayRefreshController::Probe(std::wstring& outReport) {
     bool ok = ctrl.Initialize();
     bool hdrSup = false, hdrOn = false;
     ctrl.QueryHdrState(hdrSup, hdrOn);
+    UINT32 activePaths = 0;
+    bool indep = ctrl.IsInternalPanelIndependent(nullptr, &activePaths);
     std::wostringstream ss;
     ss << (ok ? L"Display OK (INTERNAL): " : L"Display FAIL: ")
        << ctrl.width_ << L"x" << ctrl.height_
        << L" current=" << ctrl.CurrentHz() << L"Hz"
        << L" range=[" << ctrl.lowHz_ << L".." << ctrl.highHz_ << L"Hz]"
-       << L" soleInternal=" << (ctrl.IsSoleActiveDisplayInternal() ? 1 : 0)
+       << L" activePaths=" << activePaths
+       << L" independentInternal=" << (indep ? 1 : 0)
+       << L" dualHz=" << (ctrl.SupportsDualHz() ? 1 : 0)
        << L" HDR=" << (hdrSup ? (hdrOn ? L"ON" : L"OFF") : L"N/A");
     outReport = ss.str();
     return ok;

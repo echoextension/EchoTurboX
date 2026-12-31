@@ -4,6 +4,15 @@
 Generates external production ui/main.html and ui/flyout.html directly from
 docs/prototype/turbox-ui-baseline.html so visual tokens, fonts, SVGs, skins, and
 layouts remain 100% pixel-identical while driven exclusively by live C++ WebView2 telemetry.
+
+MAINTENANCE NOTE (Single-Source Boundary):
+  - Auto-synced from turbox-ui-baseline.html: <head> CSS, inline SVGs, <section class="window">
+    / <aside class="tray-flyout"> HTML structure, and the I18N dictionary.
+  - Maintained directly in this script: production WebView2 runtime JavaScript (`main_script` /
+    `flyout_script`) for ui/main.html and ui/flyout.html.
+  - Rule of thumb: pure visual/CSS/copy edits only need turbox-ui-baseline.html + re-running this
+    script; any NEW click handler, DOM state sync, or interactive control must ALSO be mirrored in
+    this file before regenerating ui/.
 """
 import re
 from pathlib import Path
@@ -111,6 +120,7 @@ __I18N_DICT__
     lastData: null,
     draggingBright: false,
     draggingVol: false,
+    draggingWarm: false,
     recordingHotkey: false,
     resetTimer: null,
     trendHoverState: null,
@@ -839,6 +849,33 @@ __I18N_DICT__
     $('overview-toggle-hdr').setAttribute('aria-checked', String(hdrOn));
     $('overview-toggle-hdr').disabled = !hdrSup;
 
+    const warmOn  = !!d.warmEnabled;
+    const warmPct = Math.max(1, Math.min(100, Math.round(Number(d.warmStrength ?? 30))));
+    const warmMired = (1000000 / 6500) + (warmPct / 100) * ((1000000 / 4000) - (1000000 / 6500));
+    const warmKelvin = Math.round((1000000 / warmMired) / 10) * 10;
+    const warmTip = warmOn ? t('fly.warmToOff', { pct: warmPct }) : t('fly.warmToOn');
+    const ovTogWarm = $('overview-toggle-warm');
+    if (ovTogWarm) {
+      ovTogWarm.setAttribute('aria-checked', String(warmOn));
+      ovTogWarm.title = warmTip;
+    }
+    const togWarm = $('toggle-warm-care');
+    if (togWarm) togWarm.setAttribute('aria-checked', String(warmOn));
+    const nlHint = $('hint-warm-nightlight');
+    if (nlHint) nlHint.hidden = !(warmOn && !!d.winNightLightActive);
+    const rowWarmStr = $('row-warm-strength');
+    if (rowWarmStr) rowWarmStr.classList.toggle('is-disabled', !warmOn);
+    const swWarmEl = $('slider-warm-strength');
+    if (swWarmEl) swWarmEl.disabled = !warmOn;
+    if (!ui.draggingWarm) {
+      const svw = $('slider-warm-val');
+      if (swWarmEl) {
+        swWarmEl.value = String(warmPct);
+        swWarmEl.style.setProperty('--pct', `${(((warmPct - 1) / 99) * 100).toFixed(1)}%`);
+      }
+      if (svw) svw.textContent = `${warmPct}% · ${warmKelvin}K`;
+    }
+
     const liveHz = Number(d.displayHz || 120);
     document.querySelectorAll('[data-refresh-btn]').forEach((btn) => {
       const val = Number(btn.dataset.refreshBtn);
@@ -1007,9 +1044,12 @@ __I18N_DICT__
     $('btn-toggle-gestures').classList.toggle('is-primary', !gesturesOn);
     $('touchpad-gestures-list').classList.toggle('is-disabled', !gesturesOn);
 
-    $('toggle-edge-gesture').setAttribute('aria-checked', String(!!d.edgeGesture));
-    $('row-slider-bright').hidden = !d.edgeGesture;
-    $('row-slider-vol').hidden    = !d.edgeGesture;
+    const edgeOn = !!d.edgeGesture;
+    $('toggle-edge-gesture').setAttribute('aria-checked', String(edgeOn));
+    $('row-slider-bright').classList.toggle('is-disabled', !edgeOn);
+    $('row-slider-vol').classList.toggle('is-disabled', !edgeOn);
+    $('slider-bright').disabled = !gesturesOn || !edgeOn;
+    $('slider-vol').disabled    = !gesturesOn || !edgeOn;
     if (!ui.draggingBright && d.brightness >= 0) {
       $('slider-bright').value = String(d.brightness);
       $('slider-bright').style.setProperty('--pct', `${d.brightness}%`);
@@ -1025,14 +1065,11 @@ __I18N_DICT__
 
     const camOn = !!d.cameraHints;
     $('toggle-camera-hints').setAttribute('aria-checked', String(camOn));
-    $('row-camera-preview').hidden = !camOn;
+    $('row-camera-preview').classList.toggle('is-disabled', !camOn);
+    document.querySelectorAll('[data-cam-preview]').forEach((btn) => {
+      btn.disabled = !camOn;
+    });
 
-    const blankOn = !!d.quickBlankEnabled;
-    $('toggle-quick-blank').setAttribute('aria-checked', String(blankOn));
-    $('row-quick-blank-hotkey').hidden  = !blankOn;
-    $('row-quick-blank-trigger').hidden = !blankOn;
-    const ovBlank = $('overview-btn-blank');
-    if (ovBlank) ovBlank.hidden = !blankOn;
     const hkBtn  = $('btn-hotkey-capture');
     const hkHint = $('hint-hotkey-status');
     if (hkBtn && !ui.recordingHotkey) {
@@ -1225,6 +1262,30 @@ __I18N_DICT__
     if (!ui.lastData || !ui.lastData.hdrSupported) return;
     post({ cmd: 'setHdrEnabled', value: !ui.lastData.hdrEnabled });
   });
+  const toggleWarmCare = () => {
+    const cur = !!(ui.lastData && ui.lastData.warmEnabled);
+    post({ cmd: 'setWarmEnabled', value: !cur });
+  };
+  const ovTogWarmBtn = $('overview-toggle-warm');
+  if (ovTogWarmBtn) ovTogWarmBtn.addEventListener('click', toggleWarmCare);
+  const togWarmBtn = $('toggle-warm-care');
+  if (togWarmBtn) togWarmBtn.addEventListener('click', toggleWarmCare);
+  const swWarm = $('slider-warm-strength');
+  if (swWarm) {
+    swWarm.addEventListener('pointerdown',   () => { ui.draggingWarm = true; });
+    swWarm.addEventListener('pointerup',     () => { ui.draggingWarm = false; });
+    swWarm.addEventListener('pointercancel', () => { ui.draggingWarm = false; });
+    swWarm.addEventListener('change',        () => { ui.draggingWarm = false; });
+    swWarm.addEventListener('input', (e) => {
+      const v = Math.max(1, Math.min(100, Math.round(Number(e.target.value))));
+      const mired = (1000000 / 6500) + (v / 100) * ((1000000 / 4000) - (1000000 / 6500));
+      const k = Math.round((1000000 / mired) / 10) * 10;
+      swWarm.style.setProperty('--pct', `${(((v - 1) / 99) * 100).toFixed(1)}%`);
+      const svw = $('slider-warm-val');
+      if (svw) svw.textContent = `${v}% · ${k}K`;
+      post({ cmd: 'setWarmStrength', value: v });
+    });
+  }
   document.querySelectorAll('[data-refresh-btn]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (!btn.disabled) post({ cmd: 'setManualHz', value: Number(btn.dataset.refreshBtn) });
@@ -1337,10 +1398,6 @@ __I18N_DICT__
     return tbl[code] || 0;
   }
 
-  $('toggle-quick-blank').addEventListener('click', () => {
-    stopHotkeyRecord(false);
-    post({ cmd: 'setQuickBlankEnabled', value: !(ui.lastData && ui.lastData.quickBlankEnabled) });
-  });
   $('btn-hotkey-capture').addEventListener('click', () => {
     if (ui.recordingHotkey) {
       stopHotkeyRecord(true);
@@ -1595,11 +1652,24 @@ __I18N_DICT__
 
   const UI_STYLE_KEY = 'echoturbox.uiStyle';
   const LANG_KEY     = 'echoturbox.lang';
+  const MODE_ICONS   = { eco: '#i-ft-eco', balance: '#i-ft-balance', perf: '#i-ft-perf', paused: '#i-ft-paused' };
   let curLang = 'zh-CN';
-  const t = (key) => {
+  const t = (key, vars) => {
     const dict = I18N[curLang] || I18N['zh-CN'];
-    return (dict[key] !== undefined) ? dict[key] : ((I18N['zh-CN'][key] !== undefined) ? I18N['zh-CN'][key] : key);
+    let s = (dict[key] !== undefined) ? dict[key] : ((I18N['zh-CN'][key] !== undefined) ? I18N['zh-CN'][key] : key);
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, String(v));
+    }
+    return s;
   };
+  const modeLabel = (m) => t(`mode.${m || 'balance'}`);
+
+  function closeFlyoutModeMenu() {
+    const m = $('flyout-mode-menu');
+    const b = $('flyout-mode-btn');
+    if (m) m.hidden = true;
+    if (b) b.setAttribute('aria-expanded', 'false');
+  }
 
   function applyLanguage(lang) {
     const next = (lang === 'en') ? 'en' : 'zh-CN';
@@ -1615,13 +1685,7 @@ __I18N_DICT__
       el.setAttribute('aria-label', t(el.dataset.i18nAria));
     });
     if (lastData) {
-      const flyHdr = $('flyout-hdr-btn');
-      if (flyHdr) {
-        const hdrOn = !!lastData.hdrSupported && !!lastData.hdrEnabled;
-        const tip = hdrOn ? t('fly.hdrToOff') : t('fly.hdrToOn');
-        flyHdr.title = tip;
-        flyHdr.setAttribute('aria-label', tip);
-      }
+      applySnapshot(lastData);
     }
   }
 
@@ -1681,6 +1745,18 @@ __I18N_DICT__
     $('flyout-temp').textContent  = d.pkgTempValid ? Number(d.pkgTemp).toFixed(1) : '--';
     $('flyout-power').textContent = d.heroPowerValid ? Number(d.heroPowerW).toFixed(2) : '--';
 
+    const flyModeBtn = $('flyout-mode-btn');
+    if (flyModeBtn) {
+      flyModeBtn.dataset.mode = mode;
+      const flyModeIco = $('flyout-mode-icon');
+      if (flyModeIco) flyModeIco.setAttribute('href', MODE_ICONS[mode] || '#i-ft-balance');
+      const flyModeLbl = $('flyout-mode-label');
+      if (flyModeLbl) flyModeLbl.textContent = modeLabel(mode);
+    }
+    document.querySelectorAll('[data-flyout-mode]').forEach((opt) => {
+      opt.setAttribute('aria-pressed', String(opt.dataset.flyoutMode === mode));
+    });
+
     const flyHdr = $('flyout-hdr-btn');
     if (flyHdr) {
       const hdrSup = !!d.hdrSupported;
@@ -1691,14 +1767,20 @@ __I18N_DICT__
       flyHdr.title = tip;
       flyHdr.setAttribute('aria-label', tip);
       const lbl = $('flyout-hdr-label');
-      if (lbl) lbl.textContent = hdrOn ? 'HDR' : 'SDR';
+      if (lbl) lbl.textContent = 'HDR';
     }
-    const flyBlank = $('flyout-blank-btn');
-    if (flyBlank) flyBlank.hidden = !d.quickBlankEnabled;
 
-    document.querySelectorAll('[data-mode-btn]').forEach((btn) => {
-      btn.setAttribute('aria-pressed', String(btn.dataset.modeBtn === mode));
-    });
+    const flyWarm = $('flyout-warm-btn');
+    if (flyWarm) {
+      const warmOn  = !!d.warmEnabled;
+      const warmPct = Math.max(1, Math.min(100, Math.round(Number(d.warmStrength ?? 30))));
+      flyWarm.setAttribute('aria-pressed', String(warmOn));
+      const wtip = warmOn ? t('fly.warmToOff', { pct: warmPct }) : t('fly.warmToOn');
+      flyWarm.title = wtip;
+      flyWarm.setAttribute('aria-label', wtip);
+      const wlbl = $('flyout-warm-label');
+      if (wlbl) wlbl.textContent = warmOn ? t('fly.warmActive', { pct: warmPct }) : t('fly.warm');
+    }
 
     const clusters = d.clusters || [];
     for (let idx = 0; idx < 3; idx++) {
@@ -1710,17 +1792,58 @@ __I18N_DICT__
     }
   }
 
-  $('flyout-open-btn').addEventListener('click', () => post({ cmd: 'openMainWindow' }));
-  $('flyout-blank-btn').addEventListener('click', () => post({ cmd: 'triggerQuickBlank' }));
+  const flyModeBtnEl = $('flyout-mode-btn');
+  if (flyModeBtnEl) {
+    flyModeBtnEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const menu = $('flyout-mode-menu');
+      const willOpen = menu && menu.hidden;
+      closeFlyoutModeMenu();
+      if (willOpen && menu) {
+        menu.hidden = false;
+        flyModeBtnEl.setAttribute('aria-expanded', 'true');
+      }
+    });
+  }
+  document.querySelectorAll('[data-flyout-mode]').forEach((opt) => {
+    opt.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeFlyoutModeMenu();
+      post({ cmd: 'setMode', value: opt.dataset.flyoutMode });
+    });
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.flyout-mode-picker')) closeFlyoutModeMenu();
+  }, true);
+  window.addEventListener('blur', closeFlyoutModeMenu);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) closeFlyoutModeMenu();
+  });
+
+  $('flyout-open-btn').addEventListener('click', () => {
+    closeFlyoutModeMenu();
+    post({ cmd: 'openMainWindow' });
+  });
+  $('flyout-blank-btn').addEventListener('click', () => {
+    closeFlyoutModeMenu();
+    post({ cmd: 'triggerQuickBlank' });
+  });
   $('flyout-hdr-btn').addEventListener('click', () => {
     if (!lastData || !lastData.hdrSupported) return;
     post({ cmd: 'setHdrEnabled', value: !lastData.hdrEnabled });
   });
-  document.querySelectorAll('[data-mode-btn]').forEach((btn) => {
-    btn.addEventListener('click', () => post({ cmd: 'setMode', value: btn.dataset.modeBtn }));
-  });
+  const flyWarmBtnEl = $('flyout-warm-btn');
+  if (flyWarmBtnEl) {
+    flyWarmBtnEl.addEventListener('click', () => {
+      post({ cmd: 'setWarmEnabled', value: !(lastData && lastData.warmEnabled) });
+    });
+  }
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') post({ cmd: 'hideFlyout' });
+    if (e.key === 'Escape') {
+      const m = $('flyout-mode-menu');
+      if (m && !m.hidden) closeFlyoutModeMenu();
+      else post({ cmd: 'hideFlyout' });
+    }
   });
 
   if (window.chrome && window.chrome.webview) {
