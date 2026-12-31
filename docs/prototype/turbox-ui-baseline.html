@@ -4572,11 +4572,15 @@
     box-shadow: inset 0 1px 0 rgba(236, 245, 255, 0.22), 0 4px 12px rgba(20, 36, 68, 0.22);
   }
   html[data-skin="sunrise"][data-theme="light"] .subtle-tab[aria-pressed="true"],
-  html[data-skin="sunrise"][data-theme="light"] .subtle-tab[aria-pressed="true"]:hover,
-  html[data-skin="sunrise"][data-theme="light"] .win-toggle[aria-checked="true"],
-  html[data-skin="sunrise"][data-theme="light"] .win-toggle[aria-checked="true"]:hover {
+  html[data-skin="sunrise"][data-theme="light"] .subtle-tab[aria-pressed="true"]:hover {
     background: linear-gradient(145deg, #2e4670 0%, #1d2d4d 100%);
     border-color: #25385c;
+    color: #f4f8ff;
+  }
+  html[data-skin="sunrise"][data-theme="light"] .win-toggle[aria-checked="true"],
+  html[data-skin="sunrise"][data-theme="light"] .win-toggle[aria-checked="true"]:hover {
+    background: linear-gradient(145deg, #4b6d99 0%, #345078 100%);
+    border-color: #3d5b86;
     color: #f4f8ff;
   }
   html[data-skin="sunrise"][data-theme="light"] .core-slot > i,
@@ -5320,17 +5324,17 @@
     --w11-card-bd:     rgba(28, 46, 82, 0.078);
     --w11-nav-act:     rgba(28, 46, 82, 0.058);
     --w11-nav-hov:     rgba(28, 46, 82, 0.036);
-    --w11-accent:      #2c5ea8;
-    --w11-accent-hov:  #244f90;
+    --w11-accent:      #446894;
+    --w11-accent-hov:  #36567c;
     --w11-accent-txt:  #ffffff;
     --w11-ctrl-bg:     rgba(255, 255, 255, 0.80);
     --w11-ctrl-bd:     rgba(28, 46, 82, 0.115);
     --w11-ctrl-bd-b:   rgba(28, 46, 82, 0.185);
     --w11-hairline:    rgba(28, 46, 82, 0.080);
     --w11-sub-hov:     rgba(28, 46, 82, 0.050);
-    --w11-sub-act-bg:  rgba(44, 94, 168, 0.105);
-    --w11-sub-act-bd:  rgba(44, 94, 168, 0.22);
-    --w11-sub-act-txt: #214b8a;
+    --w11-sub-act-bg:  rgba(68, 104, 148, 0.11);
+    --w11-sub-act-bd:  rgba(68, 104, 148, 0.23);
+    --w11-sub-act-txt: #315078;
     --w11-mode-bg:     rgba(255, 255, 255, 0.64);
     --w11-mode-hov:    rgba(255, 255, 255, 0.90);
     --w11-mode-bd:     rgba(28, 46, 82, 0.095);
@@ -7032,6 +7036,131 @@
     color: var(--text-secondary);
   }
 
+  /* =====================================================================
+     Restrained Aesthetic Polish
+       1) Sunrise Light Monet Mist-Cerulean toggle/accent (calibrated above)
+       2) Overview Left Reading ↔ Right 60s Trend Linked Instrument Indicator
+       3) Touchpad Sliders Dual-Style Tactile Refinement (Mica & Sculpted Glaze)
+     ===================================================================== */
+
+  /* Left Reading Blocks ↔ Right 60s Trend Subtle Instrument Linkage */
+  .reading-block[data-reading-metric] {
+    position: relative;
+    cursor: pointer;
+  }
+  .reading-block[data-reading-metric]::before {
+    content: "";
+    position: absolute;
+    left: -18px;
+    top: 50%;
+    width: 2.5px;
+    height: 24px;
+    margin-top: -12px;
+    border-radius: 0 3px 3px 0;
+    background: var(--accent);
+    opacity: 0;
+    transform: scaleY(0.42);
+    transform-origin: center;
+    transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;
+    pointer-events: none;
+  }
+  .reading-block[data-reading-metric] + .reading-block[data-reading-metric]::before {
+    margin-top: -5.5px;
+  }
+  .reading-block[data-reading-metric][data-active-trend="true"]::before {
+    opacity: 0.90;
+    transform: scaleY(1);
+  }
+  .reading-block[data-reading-metric] .reading-label {
+    transition: color 160ms ease;
+  }
+  .reading-block[data-reading-metric] .metric-icon {
+    opacity: 0.62;
+    transition: opacity 160ms ease, color 160ms ease;
+  }
+  .reading-block[data-reading-metric]:hover .metric-icon {
+    opacity: 0.88;
+  }
+  .reading-block[data-reading-metric]:hover .reading-label {
+    color: var(--text-primary);
+  }
+  .reading-block[data-reading-metric][data-active-trend="true"] .reading-label {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  .reading-block[data-reading-metric][data-active-trend="true"] .metric-icon {
+    opacity: 1;
+  }
+
+  /* Match filament color to each skin in Sculpted Glaze & Native Mica */
+  html[data-style="mica"] .reading-block[data-reading-metric]::before {
+    background: var(--w11-accent);
+  }
+  html:not([data-style="mica"])[data-skin="winter"][data-theme="light"] .reading-block[data-reading-metric]::before { background: #3a3937; }
+  html:not([data-style="mica"])[data-skin="winter"][data-theme="dark"]  .reading-block[data-reading-metric]::before { background: #d4cdc2; }
+  html:not([data-style="mica"])[data-skin="sunrise"][data-theme="light"] .reading-block[data-reading-metric]::before { background: #446894; }
+  html:not([data-style="mica"])[data-skin="sunrise"][data-theme="dark"]  .reading-block[data-reading-metric]::before { background: #95c0fa; }
+  html:not([data-style="mica"])[data-skin="olive"][data-theme="light"]   .reading-block[data-reading-metric]::before { background: #444f45; }
+  html:not([data-style="mica"])[data-skin="olive"][data-theme="dark"]    .reading-block[data-reading-metric]::before { background: #a7cba9; }
+  html:not([data-style="mica"])[data-skin="danxia"][data-theme="light"]  .reading-block[data-reading-metric]::before { background: #784836; }
+  html:not([data-style="mica"])[data-skin="danxia"][data-theme="dark"]   .reading-block[data-reading-metric]::before { background: #e2b6a0; }
+
+  /* Touchpad Edge Brightness/Volume Sliders — Dual-Style Tactile Weight */
+  .fluent-slider {
+    width: 192px;
+    height: 6px;
+    border-radius: 999px;
+  }
+  .fluent-slider::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    border-width: 3px;
+    transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+  }
+  .fluent-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.08);
+  }
+  .fluent-slider::-webkit-slider-thumb:active {
+    transform: scale(0.96);
+  }
+  /* Sculpted Glaze (art14): machined ceramic/metallic dial puck with micro top specular */
+  html:not([data-style="mica"]) .fluent-slider {
+    height: 6px;
+    box-shadow: inset 0 1px 1.5px rgba(15, 23, 42, 0.18);
+  }
+  html:not([data-style="mica"])[data-theme="dark"] .fluent-slider {
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.44);
+  }
+  html:not([data-style="mica"]) .fluent-slider::-webkit-slider-thumb {
+    border: 3px solid rgba(255, 255, 255, 0.94);
+    box-shadow:
+      inset 0 1.5px 1.5px rgba(255, 255, 255, 0.42),
+      0 0 0 1px rgba(15, 23, 42, 0.10),
+      0 2px 7px rgba(15, 23, 42, 0.24);
+  }
+  html:not([data-style="mica"])[data-theme="dark"] .fluent-slider::-webkit-slider-thumb {
+    border: 3px solid #252b36;
+    box-shadow:
+      inset 0 1px 1.2px rgba(255, 255, 255, 0.36),
+      0 0 0 1px rgba(255, 255, 255, 0.16),
+      0 2px 8px rgba(0, 0, 0, 0.52);
+  }
+  /* Native Mica (mica): crisp Win11 hardware puck with fuller core & clean tactile rim */
+  html[data-style="mica"] .fluent-slider {
+    height: 6px !important;
+    box-shadow: none !important;
+  }
+  html[data-style="mica"] .fluent-slider::-webkit-slider-thumb {
+    width: 20px !important;
+    height: 20px !important;
+    border: 3.5px solid var(--w11-card-bg) !important;
+    background: var(--w11-accent) !important;
+    box-shadow: 0 0 0 1px var(--w11-ctrl-bd-b), 0 1px 3px rgba(15, 23, 42, 0.13) !important;
+  }
+  html[data-style="mica"][data-theme="dark"] .fluent-slider::-webkit-slider-thumb {
+    box-shadow: 0 0 0 1px var(--w11-ctrl-bd-b), 0 1px 4px rgba(0, 0, 0, 0.38) !important;
+  }
+
 </style>
 </head>
 <body>
@@ -7470,7 +7599,7 @@
           <section class="telemetry-card" aria-label="核心遥测读数与趋势">
             <div class="telemetry-main">
               <div class="readings-col">
-                <div class="reading-block">
+                <div class="reading-block" data-reading-metric="temp" data-active-trend="true">
                   <div class="reading-label">
                     <svg class="icon sm metric-icon" aria-hidden="true"><use href="#i-temp"></use></svg>
                     <span data-i18n="ov.pkgTemp">封装温度</span>
@@ -7487,7 +7616,7 @@
                   </div>
                 </div>
 
-                <div class="reading-block">
+                <div class="reading-block" data-reading-metric="power" data-active-trend="false">
                   <div class="reading-label">
                     <svg class="icon sm metric-icon watts" aria-hidden="true"><use href="#i-flash"></use></svg>
                     <span data-i18n="ov.sysPower">整机功耗</span>
@@ -7504,7 +7633,7 @@
                   </div>
                 </div>
 
-                <div class="reading-block" id="block-fans">
+                <div class="reading-block" id="block-fans" data-reading-metric="fan" data-active-trend="false">
                   <div class="reading-label">
                     <svg class="icon sm metric-icon" aria-hidden="true"><use href="#i-fan"></use></svg>
                     <span data-i18n="ov.fans">散热风扇</span>
@@ -8471,7 +8600,7 @@
           <img class="about-badge-img" id="about-badge-img" alt="EchoTurboX Logo" width="72" height="72">
           <div class="about-wordmark-row" id="about-dialog-title">
             <span class="wm about-wm" aria-label="EchoTurboX"><span class="wm-echo">Echo</span><span class="wm-turbo">Turbo</span><svg class="wm-iso-x" aria-hidden="true"><use href="#iso-x-mark"></use></svg></span>
-            <span class="about-ver-pill" id="about-version">v1.0.0</span>
+            <span class="about-ver-pill" id="about-version">v1.0.1</span>
           </div>
           <p class="about-tagline" data-i18n="about.tagline">HONOR MagicBook Art 14 骁龙版桌面控制套件</p>
           <p class="about-platform" data-i18n="about.platform">Snapdragon X Elite · Windows 11 ARM64</p>
@@ -10640,6 +10769,9 @@
     document.querySelectorAll('.subtle-tab[data-metric]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.metric === state.metric));
     });
+    document.querySelectorAll('.reading-block[data-reading-metric]').forEach((blk) => {
+      blk.dataset.activeTrend = String(blk.dataset.readingMetric === state.metric);
+    });
   }
 
   /* Match TrayIconRenderer::RenderTempIcon / RenderAppIcon (src/native_ui/tray_icon.cpp) */
@@ -11753,6 +11885,16 @@
   document.querySelectorAll('.subtle-tab[data-metric]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.metric = btn.dataset.metric;
+      renderTrend(state.lastSnapshot);
+    });
+  });
+  document.querySelectorAll('.reading-block[data-reading-metric]').forEach((blk) => {
+    blk.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      const m = blk.dataset.readingMetric;
+      const tab = document.querySelector(`.subtle-tab[data-metric="${m}"]`);
+      if (tab && tab.hidden) return;
+      state.metric = m;
       renderTrend(state.lastSnapshot);
     });
   });

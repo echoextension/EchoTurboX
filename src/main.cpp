@@ -34,7 +34,7 @@
 
 namespace {
 
-constexpr wchar_t  kAppVersion[]       = L"1.0.0";
+constexpr wchar_t  kAppVersion[]       = L"1.0.1";
 constexpr wchar_t  kHostClass[]        = L"TurboX_TrayHost_Wnd";
 constexpr wchar_t  kSingleInstMutex[]  = L"Local\\EchoTurboX_SingleInstance_v1";
 constexpr UINT     kTrayIconId         = 3001;

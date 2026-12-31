@@ -387,6 +387,9 @@ __I18N_DICT__
     document.querySelectorAll('.subtle-tab[data-metric]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.metric === ui.metric));
     });
+    document.querySelectorAll('.reading-block[data-reading-metric]').forEach((blk) => {
+      blk.dataset.activeTrend = String(blk.dataset.readingMetric === ui.metric);
+    });
   }
 
   /* Click-to-Cycle CPU Badge (original SVG fallback + optional local ui/badges/*.png via virtual host) */
@@ -1157,6 +1160,16 @@ __I18N_DICT__
   });
   document.querySelectorAll('.subtle-tab[data-metric]').forEach((btn) => {
     btn.addEventListener('click', () => { ui.metric = btn.dataset.metric; renderTrend(ui.lastData); });
+  });
+  document.querySelectorAll('.reading-block[data-reading-metric]').forEach((blk) => {
+    blk.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      const m = blk.dataset.readingMetric;
+      const tab = document.querySelector(`.subtle-tab[data-metric="${m}"]`);
+      if (tab && tab.hidden) return;
+      ui.metric = m;
+      renderTrend(ui.lastData);
+    });
   });
 
   const trendStageEl = $('trend-stage');
