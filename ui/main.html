@@ -2758,7 +2758,13 @@
     color: var(--text-primary);
   }
   .slider-val.slider-val-wide {
-    min-width: 98px;
+    width: 108px;
+    min-width: 108px;
+    flex: 0 0 108px;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    text-align: right;
     white-space: nowrap;
   }
 
@@ -7679,6 +7685,135 @@
     box-shadow: 0 0 0 1px var(--w11-ctrl-bd-b), 0 1px 4px rgba(0, 0, 0, 0.38) !important;
   }
 
+  /* Restrained Low-Saturation Centered Bi-Tone Track for Warm Color Tint (-20 Rose <-> 0 Center <-> +20 Jade) */
+  .fluent-slider.is-tint-slider,
+  html[data-style="mica"] .fluent-slider.is-tint-slider,
+  html:not([data-style="mica"]) .fluent-slider.is-tint-slider {
+    background:
+      linear-gradient(90deg, transparent calc(50% - 0.75px), rgba(20, 25, 35, 0.36) calc(50% - 0.75px), rgba(20, 25, 35, 0.36) calc(50% + 0.75px), transparent calc(50% + 0.75px)),
+      linear-gradient(90deg, #deb7be 0%, #dcd9d3 47%, #dcd9d3 53%, #b7d4c0 100%) !important;
+  }
+  html[data-theme="dark"] .fluent-slider.is-tint-slider,
+  html[data-style="mica"][data-theme="dark"] .fluent-slider.is-tint-slider,
+  html:not([data-style="mica"])[data-theme="dark"] .fluent-slider.is-tint-slider {
+    background:
+      linear-gradient(90deg, transparent calc(50% - 0.75px), rgba(255, 255, 255, 0.38) calc(50% - 0.75px), rgba(255, 255, 255, 0.38) calc(50% + 0.75px), transparent calc(50% + 0.75px)),
+      linear-gradient(90deg, #744c54 0%, #454a54 47%, #454a54 53%, #466856 100%) !important;
+  }
+  .slider-val.slider-reset-val {
+    padding: 2px 0;
+    margin: 0;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .slider-val.slider-reset-val:hover:not(:disabled) {
+    background: var(--tab-hover);
+  }
+  html[data-style="mica"] .slider-val.slider-reset-val:hover:not(:disabled) {
+    background: var(--w11-sub-hov);
+  }
+
+  /* Section Inline Info Trigger & Hover Popover (100% reuses .skin-popover surface, border, blur, shadow & animation) */
+  .section-title-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .section-info-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .section-info-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    flex: 0 0 auto;
+    transition: color 130ms ease, background-color 130ms ease;
+  }
+  .section-info-btn svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+  }
+  .section-info-wrap:hover .section-info-btn,
+  .section-info-wrap:focus-within .section-info-btn {
+    color: var(--text-primary);
+    background: var(--tab-hover);
+  }
+  html[data-style="mica"] .section-info-wrap:hover .section-info-btn,
+  html[data-style="mica"] .section-info-wrap:focus-within .section-info-btn {
+    background: var(--w11-sub-hov);
+  }
+  .skin-popover.info-popover {
+    display: none;
+    top: calc(100% + 8px);
+    left: 0;
+    right: auto;
+    width: 332px;
+    padding: 8px 10px 10px;
+    gap: 5px;
+    z-index: 45;
+    transform-origin: top left;
+  }
+  html[lang="en"] .skin-popover.info-popover {
+    width: 364px;
+  }
+  .skin-popover.info-popover::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: -8px;
+    right: -8px;
+    height: 14px;
+  }
+  .section-info-wrap:hover .skin-popover.info-popover,
+  .section-info-wrap:focus-within .skin-popover.info-popover {
+    display: flex;
+  }
+  .skin-popover.info-popover .skin-popover-head {
+    padding: 2px 4px 5px;
+  }
+  .info-popover-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 7px 4px 2px;
+    border-top: 1px solid rgba(24, 22, 18, 0.09);
+  }
+  html[data-theme="dark"] .info-popover-list {
+    border-top-color: rgba(255, 255, 255, 0.10);
+  }
+  .info-popover-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: left;
+  }
+  html[lang="en"] .info-popover-item {
+    font-size: 11.8px;
+    line-height: 1.46;
+  }
+  .info-popover-key {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .info-popover-desc {
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+
 
   /* Production Native Win32 Host Overrides */
   html, body {
@@ -8859,7 +8994,35 @@
           <div class="content-sections">
             <section class="section-block" id="section-warm-care" aria-labelledby="warm-care-heading">
               <div class="section-bar">
-                <h2 id="warm-care-heading" data-i18n="warm.section">暖色护眼</h2>
+                <div class="section-title-group">
+                  <h2 id="warm-care-heading" data-i18n="warm.section">暖色护眼</h2>
+                  <div class="section-info-wrap">
+                    <button type="button" class="section-info-btn" id="btn-warm-info" data-i18n-aria="warm.infoTitle" aria-label="已知说明" aria-describedby="warm-info-popover">
+                      <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                        <circle cx="9" cy="9" r="6.75" stroke="currentColor" stroke-width="1.45"/>
+                        <path d="M9 8.2V12.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        <circle cx="9" cy="5.85" r="0.88" fill="currentColor"/>
+                      </svg>
+                    </button>
+                    <div class="skin-popover info-popover" id="warm-info-popover" role="region" data-i18n-aria="warm.infoTitle" aria-label="已知说明">
+                      <div class="skin-popover-head" data-i18n="warm.infoTitle">已知说明</div>
+                      <div class="info-popover-list">
+                        <div class="info-popover-item">
+                          <span class="info-popover-key" data-i18n="warm.infoLimitTitle">平台限制</span>
+                          <span class="info-popover-desc" data-i18n="warm.infoLimitBody">第一代骁龙 X 外接屏不支持系统夜间模式，本功能通过 DWM 合成层矩阵实现全屏生效。</span>
+                        </div>
+                        <div class="info-popover-item">
+                          <span class="info-popover-key" data-i18n="warm.infoCaptureTitle">截图叠加</span>
+                          <span class="info-popover-desc" data-i18n="warm.infoCaptureBody">因作用于截图管线上游，区域截图冻结画面时会短暂叠加暖色，成图也会保留当前暖色（属系统合成机制限制，非故障）。</span>
+                        </div>
+                        <div class="info-popover-item">
+                          <span class="info-popover-key" data-i18n="warm.infoTipTitle">使用建议</span>
+                          <span class="info-popover-desc" data-i18n="warm.infoTipBody">仅用内屏或需无色偏截图时，可使用系统夜间模式，或在托盘面板一键临时关闭暖色后再分别截取内/外屏。</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div class="settings-list">
                 <div class="settings-row">
@@ -8888,6 +9051,21 @@
                     <div class="slider-wrap">
                       <input type="range" class="fluent-slider" id="slider-warm-strength" min="1" max="100" step="1" value="30" style="--pct:29.3%" disabled data-i18n-aria="warm.strength" aria-label="暖色强度">
                       <span class="slider-val slider-val-wide num" id="slider-warm-val">30% · 5470K</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="settings-row is-disabled" id="row-warm-tint">
+                  <div class="settings-row-info">
+                    <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-color"></use></svg>
+                    <div class="settings-row-copy">
+                      <div class="settings-row-title" data-i18n="warm.tint">色调倾向</div>
+                    </div>
+                  </div>
+                  <div class="settings-row-ctrl">
+                    <div class="slider-wrap">
+                      <input type="range" class="fluent-slider is-tint-slider" id="slider-warm-tint" min="-20" max="20" step="1" value="0" disabled data-i18n-aria="warm.tint" aria-label="色调倾向">
+                      <button type="button" class="slider-val slider-val-wide slider-reset-val num" id="slider-warm-tint-val" disabled data-i18n-title="warm.tintResetTitle" title="点击归零">标准</button>
                     </div>
                   </div>
                 </div>
@@ -9199,7 +9377,7 @@
           <img class="about-badge-img" id="about-badge-img" alt="EchoTurboX Logo" width="72" height="72">
           <div class="about-wordmark-row" id="about-dialog-title">
             <span class="wm about-wm" aria-label="EchoTurboX"><span class="wm-echo">Echo</span><span class="wm-turbo">Turbo</span><svg class="wm-iso-x" aria-hidden="true"><use href="#iso-x-mark"></use></svg></span>
-            <span class="about-ver-pill" id="about-version">v1.0.2</span>
+            <span class="about-ver-pill" id="about-version">v1.0.3</span>
           </div>
           <p class="about-tagline" data-i18n="about.tagline">HONOR MagicBook Art 14 骁龙版桌面控制套件</p>
           <p class="about-platform" data-i18n="about.platform">Snapdragon X Elite · Windows 11 ARM64</p>
@@ -9444,7 +9622,19 @@
       'warm.section': '暖色护眼',
       'warm.enable': '开启暖色护眼',
       'warm.strength': '暖色强度',
+      'warm.tint': '色调倾向',
+      'warm.tintStd': '标准',
+      'warm.tintRose': '偏红 {n}',
+      'warm.tintGreen': '偏绿 {n}',
+      'warm.tintResetTitle': '点击归零',
       'warm.nightLightConflict': '系统夜间模式已开启，可能叠加偏暖',
+      'warm.infoTitle': '已知说明',
+      'warm.infoLimitTitle': '平台限制',
+      'warm.infoLimitBody': '第一代骁龙 X 外接屏不支持系统夜间模式，本功能通过 DWM 合成层矩阵实现全屏生效。',
+      'warm.infoCaptureTitle': '截图叠加',
+      'warm.infoCaptureBody': '因作用于截图管线上游，区域截图冻结画面时会短暂叠加暖色，成图也会保留当前暖色（属系统合成机制限制，非故障）。',
+      'warm.infoTipTitle': '使用建议',
+      'warm.infoTipBody': '仅用内屏或需无色偏截图时，可使用系统夜间模式，或在托盘面板一键临时关闭暖色后再分别截取内/外屏。',
       'fn.section': '荣耀功能键',
       'fn.disable': '停用接管',
       'fn.enable': '启用接管',
@@ -9690,7 +9880,19 @@
       'warm.section': 'Warm Eye Care',
       'warm.enable': 'Enable warm eye care',
       'warm.strength': 'Warmth strength',
+      'warm.tint': 'Color tint',
+      'warm.tintStd': 'Standard',
+      'warm.tintRose': 'Rose {n}',
+      'warm.tintGreen': 'Green {n}',
+      'warm.tintResetTitle': 'Click to reset',
       'warm.nightLightConflict': 'Windows Night Light is on; warmth may stack',
+      'warm.infoTitle': 'Known Behavior',
+      'warm.infoLimitTitle': 'Platform Limit',
+      'warm.infoLimitBody': 'First-gen Snapdragon X external displays ignore Windows Night Light, so this feature uses the DWM compositor color matrix across all screens.',
+      'warm.infoCaptureTitle': 'Screenshot Overlay',
+      'warm.infoCaptureBody': 'Because it runs upstream of screen capture, frozen region-capture previews briefly double-apply warmth and saved captures retain the active tint (a Windows compositor constraint, not a bug).',
+      'warm.infoTipTitle': 'Tip',
+      'warm.infoTipBody': 'When using only the internal panel or needing color-neutral captures of either screen, use Windows Night Light or pause Warm Eye Care from the tray flyout first.',
       'fn.section': 'HONOR Function Keys',
       'fn.disable': 'Disable Remap',
       'fn.enable': 'Enable Remap',
@@ -9788,6 +9990,7 @@
     draggingBright: false,
     draggingVol: false,
     draggingWarm: false,
+    draggingTint: false,
     recordingHotkey: false,
     resetTimer: null,
     trendHoverState: null,
@@ -10542,6 +10745,18 @@
       }
       if (svw) svw.textContent = `${warmPct}% · ${warmKelvin}K`;
     }
+    const warmTint = Math.max(-20, Math.min(20, Math.round(Number(d.warmTint ?? 0))));
+    const formatTintLabel = (v) => (v === 0) ? t('warm.tintStd') : (v < 0 ? t('warm.tintRose', { n: Math.abs(v) }) : t('warm.tintGreen', { n: v }));
+    const rowWarmTint = $('row-warm-tint');
+    if (rowWarmTint) rowWarmTint.classList.toggle('is-disabled', !warmOn);
+    const swTintEl = $('slider-warm-tint');
+    const svTintEl = $('slider-warm-tint-val');
+    if (swTintEl) swTintEl.disabled = !warmOn;
+    if (svTintEl) svTintEl.disabled = !warmOn;
+    if (!ui.draggingTint) {
+      if (swTintEl) swTintEl.value = String(warmTint);
+      if (svTintEl) svTintEl.textContent = formatTintLabel(warmTint);
+    }
 
     const liveHz = Number(d.displayHz || 120);
     document.querySelectorAll('[data-refresh-btn]').forEach((btn) => {
@@ -10953,6 +11168,29 @@
       post({ cmd: 'setWarmStrength', value: v });
     });
   }
+  const swTint = $('slider-warm-tint');
+  const svTintVal = $('slider-warm-tint-val');
+  const resetWarmTint = () => {
+    if (!ui.lastData || !ui.lastData.warmEnabled) return;
+    if (swTint) swTint.value = '0';
+    if (svTintVal) svTintVal.textContent = t('warm.tintStd');
+    post({ cmd: 'setWarmTint', value: 0 });
+  };
+  if (swTint) {
+    swTint.addEventListener('pointerdown',   () => { ui.draggingTint = true; });
+    swTint.addEventListener('pointerup',     () => { ui.draggingTint = false; });
+    swTint.addEventListener('pointercancel', () => { ui.draggingTint = false; });
+    swTint.addEventListener('change',        () => { ui.draggingTint = false; });
+    swTint.addEventListener('input', (e) => {
+      const v = Math.max(-20, Math.min(20, Math.round(Number(e.target.value))));
+      if (svTintVal) {
+        svTintVal.textContent = (v === 0) ? t('warm.tintStd') : (v < 0 ? t('warm.tintRose', { n: Math.abs(v) }) : t('warm.tintGreen', { n: v }));
+      }
+      post({ cmd: 'setWarmTint', value: v });
+    });
+    swTint.addEventListener('dblclick', resetWarmTint);
+  }
+  if (svTintVal) svTintVal.addEventListener('click', resetWarmTint);
   document.querySelectorAll('[data-refresh-btn]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (!btn.disabled) post({ cmd: 'setManualHz', value: Number(btn.dataset.refreshBtn) });

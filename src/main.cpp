@@ -35,7 +35,7 @@
 
 namespace {
 
-constexpr wchar_t  kAppVersion[]       = L"1.0.2";
+constexpr wchar_t  kAppVersion[]       = L"1.0.3";
 constexpr wchar_t  kHostClass[]        = L"TurboX_TrayHost_Wnd";
 constexpr wchar_t  kSingleInstMutex[]  = L"Local\\EchoTurboX_SingleInstance_v1";
 constexpr UINT     kTrayIconId         = 3001;
@@ -469,6 +469,7 @@ std::wstring BuildStateJson(AppState* app) {
        << L"\"hdrEnabled\":" << ((hdrSup && hdrOn) ? L"true" : L"false") << L","
        << L"\"warmEnabled\":" << (app->settings.warmEnabled ? L"true" : L"false") << L","
        << L"\"warmStrength\":" << app->settings.warmStrength << L","
+       << L"\"warmTint\":" << app->settings.warmTint << L","
        << L"\"winNightLightActive\":" << (app->warmFilter.IsWindowsNightLightActive() ? L"true" : L"false") << L","
        << L"\"pkgTemp\":" << t.pkgTemp.current << L","
        << L"\"pkgTempValid\":" << (t.pkgTemp.valid ? L"true" : L"false") << L","
@@ -1010,7 +1011,7 @@ void ExecuteHonorFnKeyAction(AppState* app, turbox::HonorFnKey key) {
     }
     case turbox::FnKeyAction::ToggleWarm: {
         app->settings.warmEnabled = !app->settings.warmEnabled;
-        app->warmFilter.Apply(app->settings.warmEnabled, app->settings.warmStrength);
+        app->warmFilter.Apply(app->settings.warmEnabled, app->settings.warmStrength, app->settings.warmTint);
         turbox::SaveSettings(app->settings);
         PushUiState(app);
         break;
@@ -1097,7 +1098,7 @@ void ShowTrayContextMenu(AppState* app) {
         break;
     case kCmdToggleWarm:
         app->settings.warmEnabled = !app->settings.warmEnabled;
-        app->warmFilter.Apply(app->settings.warmEnabled, app->settings.warmStrength);
+        app->warmFilter.Apply(app->settings.warmEnabled, app->settings.warmStrength, app->settings.warmTint);
         turbox::SaveSettings(app->settings);
         PushUiState(app);
         break;
@@ -1268,14 +1269,22 @@ void HandleWebUiMessage(AppState* app, const std::wstring& json) {
         }
     } else if (cmd == L"setWarmEnabled") {
         app->settings.warmEnabled = JsonGetBool(json, L"value", app->settings.warmEnabled);
-        app->warmFilter.Apply(app->settings.warmEnabled, app->settings.warmStrength);
+        app->warmFilter.Apply(app->settings.warmEnabled, app->settings.warmStrength, app->settings.warmTint);
         turbox::SaveSettings(app->settings);
         PushUiState(app);
     } else if (cmd == L"setWarmStrength") {
         const int val = std::clamp(JsonGetInt(json, L"value", app->settings.warmStrength), 1, 100);
         app->settings.warmStrength = val;
         if (app->settings.warmEnabled) {
-            app->warmFilter.Apply(true, val);
+            app->warmFilter.Apply(true, val, app->settings.warmTint);
+        }
+        turbox::SaveSettings(app->settings);
+        PushUiState(app);
+    } else if (cmd == L"setWarmTint") {
+        const int val = std::clamp(JsonGetInt(json, L"value", app->settings.warmTint), -20, 20);
+        app->settings.warmTint = val;
+        if (app->settings.warmEnabled) {
+            app->warmFilter.Apply(true, app->settings.warmStrength, val);
         }
         turbox::SaveSettings(app->settings);
         PushUiState(app);
@@ -1806,7 +1815,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR cmdLine, int) {
     app.overlay.Initialize();
     app.display.Initialize();
     if (app.settings.warmEnabled) {
-        app.warmFilter.Apply(true, app.settings.warmStrength);
+        app.warmFilter.Apply(true, app.settings.warmStrength, app.settings.warmTint);
     }
     app.telemetry.Initialize(app.scheduler.Clusters());
     app.brightness.Initialize();

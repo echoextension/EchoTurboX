@@ -357,7 +357,13 @@ void WebViewUiHost::AttachController(SurfaceKind kind, ICoreWebView2Controller* 
         settings->put_IsZoomControlEnabled(FALSE);
         settings->put_IsStatusBarEnabled(FALSE);
         settings->put_IsBuiltInErrorPageEnabled(FALSE);
+
+        ComPtr<ICoreWebView2Settings5> settings5;
+        if (SUCCEEDED(settings.As(&settings5)) && settings5) {
+            settings5->put_IsPinchZoomEnabled(FALSE);
+        }
     }
+    ctrl->put_ZoomFactor(1.0);
 
     EventRegistrationToken tok{};
     auto* msgHandler = MakeMsgHandler([this, kind](ICoreWebView2*, ICoreWebView2WebMessageReceivedEventArgs* args) -> HRESULT {

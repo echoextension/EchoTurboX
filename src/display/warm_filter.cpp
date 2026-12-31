@@ -45,7 +45,7 @@ int WarmFilterController::StrengthToKelvin(int strengthPct) {
     return static_cast<int>(std::lround((1000000.0 / mired) / 10.0)) * 10;
 }
 
-void WarmFilterController::ComputeRgbGains(int strengthPct, float& outR, float& outG, float& outB) {
+void WarmFilterController::ComputeRgbGains(int strengthPct, int tint, float& outR, float& outG, float& outB) {
     const int pct = std::clamp(strengthPct, 0, 100);
     const double mired = kMired6500 + (static_cast<double>(pct) / 100.0) * (kMired4000 - kMired6500);
     const double u = std::clamp((mired - kMired6500) / (kMired4000 - kMired6500), 0.0, 1.0);
@@ -54,11 +54,22 @@ void WarmFilterController::ComputeRgbGains(int strengthPct, float& outR, float& 
     //   u = 0.00 (0%, 6500K)  -> (1.000, 1.000, 1.000)
     //   u = 0.30 (30%, 5470K) -> (1.000, 0.935, 0.865)
     //   u = 1.00 (100%, 4000K)-> (1.000, 0.800, 0.560)
-    // Zero green cast (R >= G > B for all u > 0), pure black (0,0,0) preserved identically.
-    const double g = std::clamp(1.0 - 0.2238 * u + 0.0238 * u * u, 0.800, 1.0);
-    const double b = std::clamp(1.0 - 0.4543 * u + 0.0143 * u * u, 0.560, 1.0);
+    const double g0 = std::clamp(1.0 - 0.2238 * u + 0.0238 * u * u, 0.800, 1.0);
+    const double b0 = std::clamp(1.0 - 0.4543 * u + 0.0143 * u * u, 0.560, 1.0);
 
-    outR = 1.0f;
+    // Orthogonal Duv green-magenta micro-tint: +/-6% on G channel, peak-normalized <= 1.0 (zero highlight clipping, pure black preserved).
+    const double t = static_cast<double>(std::clamp(tint, -20, 20)) / 20.0;
+    double r = 1.0;
+    double g = g0 * (1.0 + 0.060 * t);
+    double b = b0;
+    const double peak = std::max({ r, g, b });
+    if (peak > 1.0) {
+        r /= peak;
+        g /= peak;
+        b /= peak;
+    }
+
+    outR = static_cast<float>(r);
     outG = static_cast<float>(g);
     outB = static_cast<float>(b);
 }
@@ -72,17 +83,19 @@ bool WarmFilterController::EnsureMagInitialized() {
     return false;
 }
 
-bool WarmFilterController::ApplyMatrixForStrength(int clampedPct) {
+bool WarmFilterController::ApplyMatrixFor(int clampedPct, int clampedTint) {
     if (!EnsureMagInitialized()) return false;
     float r = 1.0f, g = 1.0f, b = 1.0f;
-    ComputeRgbGains(clampedPct, r, g, b);
+    ComputeRgbGains(clampedPct, clampedTint, r, g, b);
     MAGCOLOREFFECT fx = MakeDiagonalEffect(r, g, b);
     return MagSetFullscreenColorEffect(&fx) != FALSE;
 }
 
-bool WarmFilterController::Apply(bool enabled, int strengthPct) {
-    const int clamped = std::clamp(strengthPct, 1, 100);
-    strengthPct_ = clamped;
+bool WarmFilterController::Apply(bool enabled, int strengthPct, int tint) {
+    const int clampedPct  = std::clamp(strengthPct, 1, 100);
+    const int clampedTint = std::clamp(tint, -20, 20);
+    strengthPct_ = clampedPct;
+    tint_        = clampedTint;
 
     if (!enabled) {
         enabled_ = false;
@@ -95,7 +108,7 @@ bool WarmFilterController::Apply(bool enabled, int strengthPct) {
         return true;
     }
 
-    if (ApplyMatrixForStrength(clamped)) {
+    if (ApplyMatrixFor(clampedPct, clampedTint)) {
         enabled_ = true;
         return true;
     }
@@ -105,7 +118,7 @@ bool WarmFilterController::Apply(bool enabled, int strengthPct) {
         MagUninitialize();
         magInitialized_ = false;
     }
-    if (ApplyMatrixForStrength(clamped)) {
+    if (ApplyMatrixFor(clampedPct, clampedTint)) {
         enabled_ = true;
         return true;
     }
@@ -115,18 +128,18 @@ bool WarmFilterController::Apply(bool enabled, int strengthPct) {
 
 bool WarmFilterController::RefreshIfActive() {
     if (!enabled_) return true;
-    if (ApplyMatrixForStrength(strengthPct_)) {
+    if (ApplyMatrixFor(strengthPct_, tint_)) {
         return true;
     }
     if (magInitialized_) {
         MagUninitialize();
         magInitialized_ = false;
     }
-    return ApplyMatrixForStrength(strengthPct_);
+    return ApplyMatrixFor(strengthPct_, tint_);
 }
 
 void WarmFilterController::Shutdown() {
-    Apply(false, strengthPct_);
+    Apply(false, strengthPct_, tint_);
 }
 
 bool WarmFilterController::QueryWindowsNightLightActiveNow() {
@@ -179,7 +192,7 @@ bool WarmFilterController::Probe(std::wstring& outReport) {
     }
     const bool winNl = QueryWindowsNightLightActiveNow();
     float r30 = 1.0f, g30 = 1.0f, b30 = 1.0f;
-    ComputeRgbGains(30, r30, g30, b30);
+    ComputeRgbGains(30, 0, r30, g30, b30);
 
     std::wostringstream ss;
     ss << (magInitOk && magGetOk ? L"WarmFilter OK: " : L"WarmFilter FAIL: ")

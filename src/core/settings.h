@@ -77,6 +77,7 @@ struct AppSettings {
     // Display & Eye Care (DWM fullscreen warm color matrix + OLED Quick Screen Blanker)
     bool      warmEnabled          = false;
     int       warmStrength         = 30;                    // 1..100 (Mired 6500K -> 4000K, default 30% = 5470K)
+    int       warmTint             = 0;                     // -20..+20 (Duv orthogonal tint: <0 rose, >0 green, 0 standard)
     uint32_t  quickBlankHotkeyMods = MOD_CONTROL | MOD_ALT; // Default Ctrl+Alt+L (0 = disabled)
     uint32_t  quickBlankHotkeyVk   = 'L';                   // Default 'L' (0 = disabled)
 
@@ -404,6 +405,8 @@ inline AppSettings LoadSettings() {
         s.warmEnabled        = readDw(L"WarmEnabled", 0) != 0;
         DWORD ws             = readDw(L"WarmStrength", 30);
         s.warmStrength       = (ws >= 1u && ws <= 100u) ? static_cast<int>(ws) : (ws == 0u ? 1 : 100);
+        int32_t wt           = static_cast<int32_t>(readDw(L"WarmTint", 0));
+        s.warmTint           = (wt < -20) ? -20 : ((wt > 20) ? 20 : static_cast<int>(wt));
         DWORD qm             = readDw(L"QuickBlankHotkeyMods", MOD_CONTROL | MOD_ALT);
         s.quickBlankHotkeyMods = qm & (MOD_ALT | MOD_CONTROL | MOD_SHIFT | MOD_WIN);
         DWORD qv             = readDw(L"QuickBlankHotkeyVk", 'L');
@@ -463,6 +466,8 @@ inline void SaveSettings(const AppSettings& s) {
         writeDw(L"WarmEnabled",          s.warmEnabled ? 1u : 0u);
         const int clampedWarm = (s.warmStrength < 1) ? 1 : ((s.warmStrength > 100) ? 100 : s.warmStrength);
         writeDw(L"WarmStrength",         static_cast<DWORD>(clampedWarm));
+        const int clampedTint = (s.warmTint < -20) ? -20 : ((s.warmTint > 20) ? 20 : s.warmTint);
+        writeDw(L"WarmTint",             static_cast<DWORD>(static_cast<int32_t>(clampedTint)));
         writeDw(L"QuickBlankHotkeyMods", static_cast<DWORD>(s.quickBlankHotkeyMods & (MOD_ALT | MOD_CONTROL | MOD_SHIFT | MOD_WIN)));
         writeDw(L"QuickBlankHotkeyVk",   static_cast<DWORD>(s.quickBlankHotkeyVk & 0xFFu));
         writeDw(L"FnKeysEnabled",        s.fnKeysEnabled ? 1u : 0u);

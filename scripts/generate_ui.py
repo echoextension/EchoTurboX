@@ -121,6 +121,7 @@ __I18N_DICT__
     draggingBright: false,
     draggingVol: false,
     draggingWarm: false,
+    draggingTint: false,
     recordingHotkey: false,
     resetTimer: null,
     trendHoverState: null,
@@ -875,6 +876,18 @@ __I18N_DICT__
       }
       if (svw) svw.textContent = `${warmPct}% · ${warmKelvin}K`;
     }
+    const warmTint = Math.max(-20, Math.min(20, Math.round(Number(d.warmTint ?? 0))));
+    const formatTintLabel = (v) => (v === 0) ? t('warm.tintStd') : (v < 0 ? t('warm.tintRose', { n: Math.abs(v) }) : t('warm.tintGreen', { n: v }));
+    const rowWarmTint = $('row-warm-tint');
+    if (rowWarmTint) rowWarmTint.classList.toggle('is-disabled', !warmOn);
+    const swTintEl = $('slider-warm-tint');
+    const svTintEl = $('slider-warm-tint-val');
+    if (swTintEl) swTintEl.disabled = !warmOn;
+    if (svTintEl) svTintEl.disabled = !warmOn;
+    if (!ui.draggingTint) {
+      if (swTintEl) swTintEl.value = String(warmTint);
+      if (svTintEl) svTintEl.textContent = formatTintLabel(warmTint);
+    }
 
     const liveHz = Number(d.displayHz || 120);
     document.querySelectorAll('[data-refresh-btn]').forEach((btn) => {
@@ -1286,6 +1299,29 @@ __I18N_DICT__
       post({ cmd: 'setWarmStrength', value: v });
     });
   }
+  const swTint = $('slider-warm-tint');
+  const svTintVal = $('slider-warm-tint-val');
+  const resetWarmTint = () => {
+    if (!ui.lastData || !ui.lastData.warmEnabled) return;
+    if (swTint) swTint.value = '0';
+    if (svTintVal) svTintVal.textContent = t('warm.tintStd');
+    post({ cmd: 'setWarmTint', value: 0 });
+  };
+  if (swTint) {
+    swTint.addEventListener('pointerdown',   () => { ui.draggingTint = true; });
+    swTint.addEventListener('pointerup',     () => { ui.draggingTint = false; });
+    swTint.addEventListener('pointercancel', () => { ui.draggingTint = false; });
+    swTint.addEventListener('change',        () => { ui.draggingTint = false; });
+    swTint.addEventListener('input', (e) => {
+      const v = Math.max(-20, Math.min(20, Math.round(Number(e.target.value))));
+      if (svTintVal) {
+        svTintVal.textContent = (v === 0) ? t('warm.tintStd') : (v < 0 ? t('warm.tintRose', { n: Math.abs(v) }) : t('warm.tintGreen', { n: v }));
+      }
+      post({ cmd: 'setWarmTint', value: v });
+    });
+    swTint.addEventListener('dblclick', resetWarmTint);
+  }
+  if (svTintVal) svTintVal.addEventListener('click', resetWarmTint);
   document.querySelectorAll('[data-refresh-btn]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (!btn.disabled) post({ cmd: 'setManualHz', value: Number(btn.dataset.refreshBtn) });
