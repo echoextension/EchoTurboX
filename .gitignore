@@ -1,0 +1,11 @@
+build/
+*.obj
+*.res
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.log
+*.exe
+ui/badges/
+desktop.ini
