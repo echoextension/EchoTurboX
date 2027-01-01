@@ -1671,6 +1671,9 @@ flyout_override_css = """
   .flyout-power-btn:hover {
     background: transparent !important;
   }
+  .flyout-sliders-shell {
+    transition: none !important;
+  }
 """
 
 flyout_head = head_html.replace("</style>", flyout_override_css + "\n</style>")
@@ -1683,6 +1686,14 @@ flyout_script = r"""<script>
   const $ = (id) => document.getElementById(id);
   const root = document.documentElement;
   let lastData = null;
+  let draggingWarm = false;
+  let draggingTint = false;
+
+  const warmKelvin = (v) => {
+    const clamped = Math.max(1, Math.min(100, Math.round(v)));
+    const mired = (1000000 / 6500) + (clamped / 100) * ((1000000 / 4000) - (1000000 / 6500));
+    return Math.round((1000000 / mired) / 10) * 10;
+  };
 
 __I18N_DICT__
 
@@ -1756,6 +1767,64 @@ __I18N_DICT__
     } catch (_) {}
   };
 
+  function renderWarmSliderStrength(v, isWarm) {
+    const clamped = Math.max(1, Math.min(100, Math.round(v)));
+    const k = warmKelvin(clamped);
+    const fillRatio = (clamped - 1) / 99;
+    const capWarm = $('cap-warm-strength');
+    if (capWarm) {
+      capWarm.style.setProperty('--pos-ratio', fillRatio.toFixed(6));
+      capWarm.setAttribute('aria-valuenow', String(clamped));
+      capWarm.setAttribute('aria-valuetext', `${clamped}% · ${k}K`);
+      capWarm.tabIndex = isWarm ? 0 : -1;
+    }
+    const valWarm = $('cap-warm-val');
+    if (valWarm) valWarm.textContent = `${clamped}% · ${k}K`;
+    if (isWarm) {
+      const wlbl = $('flyout-warm-label');
+      if (wlbl) wlbl.textContent = t('fly.warmActive', { pct: clamped });
+    }
+  }
+
+  function renderWarmSliderTint(tv, isWarm) {
+    const clamped = Math.max(-20, Math.min(20, Math.round(tv)));
+    const tintRatio = (clamped + 20) / 40;
+    const tintTxt = (clamped === 0) ? t('warm.tintStd') : (clamped < 0 ? t('warm.tintRose', { n: Math.abs(clamped) }) : t('warm.tintGreen', { n: clamped }));
+    const capTint = $('cap-warm-tint');
+    if (capTint) {
+      capTint.style.setProperty('--pos-ratio', tintRatio.toFixed(6));
+      capTint.setAttribute('aria-valuenow', String(clamped));
+      capTint.setAttribute('aria-valuetext', tintTxt);
+      capTint.title = t('fly.warmTintTip');
+      capTint.tabIndex = isWarm ? 0 : -1;
+    }
+    const valTint = $('cap-tint-val');
+    if (valTint) {
+      valTint.textContent = tintTxt;
+      valTint.classList.toggle('is-offset', clamped !== 0);
+      valTint.disabled = !isWarm;
+      valTint.title = t('warm.tintResetTitle');
+    }
+    const tintSeg = $('cap-tint-seg');
+    if (tintSeg) {
+      if (clamped < 0) {
+        const delta = (0.5 - tintRatio).toFixed(6);
+        tintSeg.className = 'cap-tint-seg is-rose';
+        tintSeg.style.left = `calc(6px + (100% - 12px) * ${tintRatio.toFixed(6)})`;
+        tintSeg.style.width = `calc((100% - 12px) * ${delta})`;
+      } else if (clamped > 0) {
+        const delta = (tintRatio - 0.5).toFixed(6);
+        tintSeg.className = 'cap-tint-seg is-green';
+        tintSeg.style.left = '50%';
+        tintSeg.style.width = `calc((100% - 12px) * ${delta})`;
+      } else {
+        tintSeg.className = 'cap-tint-seg';
+        tintSeg.style.left = '50%';
+        tintSeg.style.width = '0%';
+      }
+    }
+  }
+
   function applySnapshot(d) {
     if (!d) return;
     lastData = d;
@@ -1806,17 +1875,25 @@ __I18N_DICT__
       if (lbl) lbl.textContent = 'HDR';
     }
 
-    const flyWarm = $('flyout-warm-btn');
+    const warmOn   = !!d.warmEnabled;
+    const warmPct  = Math.max(1, Math.min(100, Math.round(Number(d.warmStrength ?? 30))));
+    const warmTint = Math.max(-20, Math.min(20, Math.round(Number(d.warmTint ?? 0))));
+    const flyWarm  = $('flyout-warm-btn');
     if (flyWarm) {
-      const warmOn  = !!d.warmEnabled;
-      const warmPct = Math.max(1, Math.min(100, Math.round(Number(d.warmStrength ?? 30))));
       flyWarm.setAttribute('aria-pressed', String(warmOn));
       const wtip = warmOn ? t('fly.warmToOff', { pct: warmPct }) : t('fly.warmToOn');
       flyWarm.title = wtip;
       flyWarm.setAttribute('aria-label', wtip);
       const wlbl = $('flyout-warm-label');
-      if (wlbl) wlbl.textContent = warmOn ? t('fly.warmActive', { pct: warmPct }) : t('fly.warm');
+      if (wlbl && !draggingWarm) wlbl.textContent = warmOn ? t('fly.warmActive', { pct: warmPct }) : t('fly.warm');
     }
+    const shell = $('flyout-sliders-shell');
+    if (shell) {
+      shell.classList.toggle('is-expanded', warmOn);
+      shell.setAttribute('aria-hidden', String(!warmOn));
+    }
+    if (!draggingWarm) renderWarmSliderStrength(warmPct, warmOn);
+    if (!draggingTint) renderWarmSliderTint(warmTint, warmOn);
 
     const clusters = d.clusters || [];
     for (let idx = 0; idx < 3; idx++) {
@@ -1872,6 +1949,91 @@ __I18N_DICT__
   if (flyWarmBtnEl) {
     flyWarmBtnEl.addEventListener('click', () => {
       post({ cmd: 'setWarmEnabled', value: !(lastData && lastData.warmEnabled) });
+    });
+  }
+
+  function bindFlyoutCapsuleSlider(el, min, max, setDragging, onChange) {
+    if (!el) return;
+    let dragging = false;
+    const isWarmReady = () => !!(lastData && lastData.warmEnabled);
+    const updateFromX = (clientX) => {
+      if (!isWarmReady()) return;
+      const rc = el.getBoundingClientRect();
+      const usable = rc.width - 12;
+      if (usable <= 0) return;
+      const ratio = Math.max(0, Math.min(1, (clientX - (rc.left + 6)) / usable));
+      onChange(Math.round(min + ratio * (max - min)));
+    };
+    el.addEventListener('pointerdown', (e) => {
+      if (!isWarmReady() || e.button !== 0) return;
+      if (e.target && e.target.closest && e.target.closest('.cap-reset-btn')) return;
+      dragging = true;
+      setDragging(true);
+      el.classList.add('is-dragging');
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      updateFromX(e.clientX);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      updateFromX(e.clientX);
+    });
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      setDragging(false);
+      el.classList.remove('is-dragging');
+      try {
+        if (el.hasPointerCapture && el.hasPointerCapture(e.pointerId)) {
+          el.releasePointerCapture(e.pointerId);
+        }
+      } catch (_) {}
+    };
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+    el.addEventListener('keydown', (e) => {
+      if (!isWarmReady()) return;
+      const step = e.shiftKey ? 5 : 1;
+      const cur = Number(el.getAttribute('aria-valuenow')) || 0;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); onChange(Math.min(max, cur + step)); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); onChange(Math.max(min, cur - step)); }
+      else if (e.key === 'Home') { e.preventDefault(); onChange(min); }
+      else if (e.key === 'End') { e.preventDefault(); onChange(max); }
+    });
+  }
+
+  bindFlyoutCapsuleSlider(
+    $('cap-warm-strength'), 1, 100,
+    (flag) => { draggingWarm = flag; },
+    (v) => {
+      if (lastData) lastData.warmStrength = v;
+      renderWarmSliderStrength(v, true);
+      post({ cmd: 'setWarmStrength', value: v });
+    }
+  );
+  bindFlyoutCapsuleSlider(
+    $('cap-warm-tint'), -20, 20,
+    (flag) => { draggingTint = flag; },
+    (v) => {
+      if (lastData) lastData.warmTint = v;
+      renderWarmSliderTint(v, true);
+      post({ cmd: 'setWarmTint', value: v });
+    }
+  );
+
+  const resetFlyoutTint = () => {
+    if (!(lastData && lastData.warmEnabled)) return;
+    lastData.warmTint = 0;
+    renderWarmSliderTint(0, true);
+    post({ cmd: 'setWarmTint', value: 0 });
+  };
+  const capTintEl = $('cap-warm-tint');
+  if (capTintEl) capTintEl.addEventListener('dblclick', resetFlyoutTint);
+  const capTintValBtn = $('cap-tint-val');
+  if (capTintValBtn) {
+    capTintValBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+    capTintValBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      resetFlyoutTint();
     });
   }
   window.addEventListener('keydown', (e) => {

@@ -7814,6 +7814,361 @@
     color: var(--text-secondary);
   }
 
+  /* =====================================================================
+     NATIVE MICA DEPTH POLISH (mica ONLY — art14 completely untouched)
+     1. Scheme 4 Left-High / Right-Low Symmetric 42px-Mirrored Optical Step
+     2. Win11 Inset Floating Pill Nav Active Style
+     3. Normal-Blend Monochrome OLED Gradient De-banding Layer
+     ===================================================================== */
+  html[data-style="mica"] .nav-pane,
+  html[data-style="mica"] .view {
+    position: relative;
+    z-index: 1;
+  }
+  html[data-style="mica"] .window-body::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 42px;
+    width: 224px;
+    pointer-events: none;
+    z-index: 0;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0px, #000 56px, #000 calc(100% - 56px), transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0px, #000 56px, #000 calc(100% - 56px), transparent 100%);
+  }
+  html[data-style="mica"][data-skin="winter"][data-theme="light"] .window-body::after  { background: rgba(255, 255, 254, 0.10); }
+  html[data-style="mica"][data-skin="sunrise"][data-theme="light"] .window-body::after { background: rgba(255, 255, 255, 0.10); }
+  html[data-style="mica"][data-skin="olive"][data-theme="light"] .window-body::after   { background: rgba(255, 255, 254, 0.09); }
+  html[data-style="mica"][data-skin="danxia"][data-theme="light"] .window-body::after  { background: rgba(255, 254, 252, 0.09); }
+  html[data-style="mica"][data-skin="winter"][data-theme="dark"] .window-body::after   { background: rgba(255, 255, 255, 0.018); }
+  html[data-style="mica"][data-skin="sunrise"][data-theme="dark"] .window-body::after  { background: rgba(196, 222, 255, 0.020); }
+  html[data-style="mica"][data-skin="olive"][data-theme="dark"] .window-body::after    { background: rgba(210, 232, 212, 0.020); }
+  html[data-style="mica"][data-skin="danxia"][data-theme="dark"] .window-body::after   { background: rgba(244, 206, 186, 0.018); }
+
+  html[data-style="mica"] .window-body::before {
+    content: "";
+    position: absolute;
+    left: 224px;
+    top: 0;
+    bottom: 42px;
+    width: 18px;
+    pointer-events: none;
+    z-index: 2;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0px, #000 56px, #000 calc(100% - 56px), transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0px, #000 56px, #000 calc(100% - 56px), transparent 100%);
+  }
+  html[data-style="mica"][data-skin="winter"][data-theme="light"] .window-body::before {
+    background: linear-gradient(90deg, rgba(54, 46, 36, 0.016) 0%, rgba(54, 46, 36, 0.025) 6%, rgba(54, 46, 36, 0.011) 38%, rgba(54, 46, 36, 0.003) 72%, rgba(54, 46, 36, 0) 100%);
+  }
+  html[data-style="mica"][data-skin="sunrise"][data-theme="light"] .window-body::before {
+    background: linear-gradient(90deg, rgba(28, 46, 82, 0.015) 0%, rgba(28, 46, 82, 0.023) 6%, rgba(28, 46, 82, 0.010) 38%, rgba(28, 46, 82, 0.003) 72%, rgba(28, 46, 82, 0) 100%);
+  }
+  html[data-style="mica"][data-skin="olive"][data-theme="light"] .window-body::before {
+    background: linear-gradient(90deg, rgba(44, 64, 48, 0.015) 0%, rgba(44, 64, 48, 0.023) 6%, rgba(44, 64, 48, 0.010) 38%, rgba(44, 64, 48, 0.003) 72%, rgba(44, 64, 48, 0) 100%);
+  }
+  html[data-style="mica"][data-skin="danxia"][data-theme="light"] .window-body::before {
+    background: linear-gradient(90deg, rgba(96, 58, 42, 0.017) 0%, rgba(96, 58, 42, 0.026) 6%, rgba(96, 58, 42, 0.011) 38%, rgba(96, 58, 42, 0.003) 72%, rgba(96, 58, 42, 0) 100%);
+  }
+  html[data-style="mica"][data-theme="dark"] .window-body::before {
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.068) 0%, rgba(0, 0, 0, 0.105) 6%, rgba(0, 0, 0, 0.044) 38%, rgba(0, 0, 0, 0.013) 72%, rgba(0, 0, 0, 0) 100%);
+  }
+  html[data-style="mica"][data-skin="olive"][data-theme="dark"] .window-body::before {
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.077) 0%, rgba(0, 0, 0, 0.118) 6%, rgba(0, 0, 0, 0.050) 38%, rgba(0, 0, 0, 0.014) 72%, rgba(0, 0, 0, 0) 100%);
+  }
+
+  /* Win11 Settings Native Inset Floating Pill Nav Active Style (mica ONLY) */
+  html[data-style="mica"] .nav-item {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    width: 100% !important;
+    padding: 0 12px 0 16px !important;
+    border-radius: 6px !important;
+  }
+  html[data-style="mica"] .nav-item[aria-current="page"]::before {
+    left: 0 !important;
+    top: 50% !important;
+    bottom: auto !important;
+    transform: translateY(-50%) !important;
+    width: 3px !important;
+    height: 18px !important;
+    border-radius: 99px !important;
+  }
+
+  /* Normal-Blend Monochrome OLED 8-bit Gradient De-banding Layer (mica ONLY; leaves olive .window::after intact) */
+  .mica-deband-layer {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    border-radius: inherit;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.90' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23d)'/%3E%3C/svg%3E");
+    background-size: 128px 128px;
+    background-repeat: repeat;
+    mix-blend-mode: normal;
+  }
+  html[data-style="mica"][data-theme="light"] .mica-deband-layer {
+    display: block;
+    opacity: 0.010;
+  }
+  html[data-style="mica"][data-theme="dark"] .mica-deband-layer {
+    display: block;
+    opacity: 0.018;
+  }
+
+  /* =====================================================================
+     TRAY FLYOUT EMBEDDED DUAL WARM EYE-CARE SLIDERS (Warm-On Expand Only)
+     Covers all 4 skins x Light/Dark x Art 14 / Mica; 0.00px edge alignment
+     ===================================================================== */
+  html[data-skin="winter"][data-theme="light"]  { --cap-accent: #343538; --cap-accent-rgb: 52, 53, 56; }
+  html[data-skin="winter"][data-theme="dark"]   { --cap-accent: #c8c0b4; --cap-accent-rgb: 200, 192, 180; }
+  html[data-skin="sunrise"][data-theme="light"] { --cap-accent: #345078; --cap-accent-rgb: 52, 80, 120; }
+  html[data-skin="sunrise"][data-theme="dark"]  { --cap-accent: #88b7f6; --cap-accent-rgb: 136, 183, 246; }
+  html[data-skin="olive"][data-theme="light"]   { --cap-accent: #3e4a3f; --cap-accent-rgb: 62, 74, 63; }
+  html[data-skin="olive"][data-theme="dark"]    { --cap-accent: #b5c9b8; --cap-accent-rgb: 181, 201, 184; }
+  html[data-skin="danxia"][data-theme="light"]  { --cap-accent: #4f352c; --cap-accent-rgb: 79, 53, 44; }
+  html[data-skin="danxia"][data-theme="dark"]   { --cap-accent: #d4a088; --cap-accent-rgb: 212, 160, 136; }
+
+  html[data-style="mica"][data-skin="winter"][data-theme="light"]  { --cap-accent: #32353d; --cap-accent-rgb: 50, 53, 61; }
+  html[data-style="mica"][data-skin="winter"][data-theme="dark"]   { --cap-accent: #d4cdc0; --cap-accent-rgb: 212, 205, 192; }
+  html[data-style="mica"][data-skin="sunrise"][data-theme="light"] { --cap-accent: #446894; --cap-accent-rgb: 68, 104, 148; }
+  html[data-style="mica"][data-skin="sunrise"][data-theme="dark"]  { --cap-accent: #8ab8f6; --cap-accent-rgb: 138, 184, 246; }
+  html[data-style="mica"][data-skin="olive"][data-theme="light"]   { --cap-accent: #3d5a42; --cap-accent-rgb: 61, 90, 66; }
+  html[data-style="mica"][data-skin="olive"][data-theme="dark"]    { --cap-accent: #9ec0a2; --cap-accent-rgb: 158, 192, 162; }
+  html[data-style="mica"][data-skin="danxia"][data-theme="light"]  { --cap-accent: #784836; --cap-accent-rgb: 120, 72, 54; }
+  html[data-style="mica"][data-skin="danxia"][data-theme="dark"]   { --cap-accent: #dfb29a; --cap-accent-rgb: 223, 178, 154; }
+
+  .flyout-controls {
+    display: flex;
+    flex-direction: column;
+  }
+  .flyout-sliders-shell {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin-bottom: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 170ms ease,
+      margin-bottom 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 220ms linear;
+  }
+  .flyout-sliders-shell.is-expanded {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-bottom: 10px;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .flyout-sliders-inner {
+    overflow: hidden;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cap-slider {
+    position: relative;
+    width: 100%;
+    height: 32px;
+    box-sizing: border-box;
+    border-radius: 7px;
+    overflow: hidden;
+    cursor: ew-resize;
+    user-select: none;
+    touch-action: none;
+    background: var(--card-bg);
+    border: 1px solid var(--card-stroke);
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  html[data-style="mica"] .cap-slider {
+    border-radius: 6px;
+    background: var(--w11-card-bg);
+    border-color: var(--w11-card-bd);
+  }
+  .cap-slider:hover,
+  .cap-slider.is-dragging {
+    border-color: rgba(var(--cap-accent-rgb), 0.48);
+  }
+  .cap-slider:focus-visible {
+    outline: 2px solid var(--cap-accent);
+    outline-offset: 1px;
+  }
+  .cap-fill-bar {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: calc(6px + (100% - 12px) * var(--pos-ratio, 0.2929));
+    background: linear-gradient(
+      90deg,
+      rgba(var(--cap-accent-rgb), 0.16) 0%,
+      rgba(var(--cap-accent-rgb), 0.25) 100%
+    );
+    border-right: none;
+    pointer-events: none;
+  }
+  html[data-theme="dark"] .cap-fill-bar {
+    background: linear-gradient(
+      90deg,
+      rgba(var(--cap-accent-rgb), 0.20) 0%,
+      rgba(var(--cap-accent-rgb), 0.31) 100%
+    );
+  }
+  .cap-thumb {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    height: 18px;
+    width: 4px;
+    border-radius: 99px;
+    left: calc(6px + (100% - 12px) * var(--pos-ratio, 0.5));
+    transform: translate(-50%, -50%);
+    background: var(--cap-accent);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.72), 0 1px 3px rgba(15, 23, 42, 0.22);
+    pointer-events: none;
+    transition: transform 120ms ease;
+  }
+  html[data-theme="dark"] .cap-thumb {
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.60), 0 1px 4px rgba(0, 0, 0, 0.45);
+  }
+  .cap-slider:hover .cap-thumb,
+  .cap-slider.is-dragging .cap-thumb {
+    transform: translate(-50%, -50%) scaleX(1.18);
+  }
+  .cap-content {
+    position: relative;
+    z-index: 4;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .cap-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .cap-ico {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+    display: block;
+    color: var(--cap-accent);
+  }
+  .cap-slider.is-tint .cap-ico {
+    color: var(--text-primary);
+    opacity: 0.78;
+  }
+  .cap-label {
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+  .cap-val {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    font-family: var(--font-num);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 0;
+    margin: 0;
+    color: var(--text-primary);
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .cap-reset-btn {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    box-sizing: border-box;
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--text-primary);
+    padding: 3px 6px;
+    margin: 0 -6px 0 0;
+    border-radius: 5px;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .cap-reset-btn.is-offset {
+    font-weight: 600;
+  }
+  .cap-reset-btn:hover {
+    background: rgba(20, 25, 35, 0.08);
+  }
+  html[data-theme="dark"] .cap-reset-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .cap-slider.is-tint,
+  html[data-style="mica"] .cap-slider.is-tint,
+  html[data-theme="light"] .cap-slider.is-tint {
+    background: linear-gradient(
+      90deg,
+      rgba(226, 166, 180, 0.54) 0%,
+      rgba(228, 225, 219, 0.48) 44%,
+      rgba(228, 225, 219, 0.48) 56%,
+      rgba(162, 208, 178, 0.54) 100%
+    );
+  }
+  html[data-theme="dark"] .cap-slider.is-tint,
+  html[data-style="mica"][data-theme="dark"] .cap-slider.is-tint {
+    background: linear-gradient(
+      90deg,
+      rgba(146, 84, 98, 0.50) 0%,
+      rgba(74, 80, 92, 0.36) 44%,
+      rgba(74, 80, 92, 0.36) 56%,
+      rgba(72, 124, 94, 0.50) 100%
+    );
+  }
+  .cap-center-tick {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    top: 50%;
+    height: 18px;
+    width: 1px;
+    transform: translate(-50%, -50%);
+    border-radius: 99px;
+    background: rgba(20, 25, 35, 0.32);
+    pointer-events: none;
+  }
+  html[data-theme="dark"] .cap-center-tick {
+    background: rgba(255, 255, 255, 0.34);
+  }
+  .cap-tint-seg {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 0%;
+    pointer-events: none;
+  }
+  .cap-tint-seg.is-rose { background: rgba(196, 82, 108, 0.30); }
+  .cap-tint-seg.is-green { background: rgba(54, 142, 92, 0.30); }
+  html[data-theme="dark"] .cap-tint-seg.is-rose { background: rgba(235, 134, 156, 0.32); }
+  html[data-theme="dark"] .cap-tint-seg.is-green { background: rgba(118, 206, 156, 0.32); }
+
 
   /* Production Native Win32 Host Overrides */
   html, body {
@@ -8013,6 +8368,7 @@
   </symbol>
 </svg>
 <section class="window" id="main-window" aria-label="EchoTurboX">
+    <div class="mica-deband-layer" aria-hidden="true"></div>
     <header class="titlebar" id="titlebar">
       <div class="brand">
         <span class="brand-name wm" aria-label="EchoTurboX"><span class="wm-echo">Echo</span><span class="wm-turbo">Turbo</span><svg class="wm-iso-x" aria-hidden="true"><use href="#iso-x-mark"></use></svg></span>
@@ -9377,7 +9733,7 @@
           <img class="about-badge-img" id="about-badge-img" alt="EchoTurboX Logo" width="72" height="72">
           <div class="about-wordmark-row" id="about-dialog-title">
             <span class="wm about-wm" aria-label="EchoTurboX"><span class="wm-echo">Echo</span><span class="wm-turbo">Turbo</span><svg class="wm-iso-x" aria-hidden="true"><use href="#iso-x-mark"></use></svg></span>
-            <span class="about-ver-pill" id="about-version">v1.0.3</span>
+            <span class="about-ver-pill" id="about-version">v1.0.4</span>
           </div>
           <p class="about-tagline" data-i18n="about.tagline">HONOR MagicBook Art 14 骁龙版桌面控制套件</p>
           <p class="about-platform" data-i18n="about.platform">Snapdragon X Elite · Windows 11 ARM64</p>
@@ -9675,6 +10031,9 @@
       'fly.warmOff': '已关闭',
       'fly.warmToOn': '当前关闭 · 点击开启暖色护眼',
       'fly.warmToOff': '暖色护眼 {pct}% · 点击关闭',
+      'fly.warmStrength': '强度',
+      'fly.warmTint': '色调',
+      'fly.warmTintTip': '拖动调节色调 · 双击归零',
       'fly.blank': '息屏',
       'fly.blankTile': '一键息屏',
       'fly.open': '主界面',
@@ -9933,6 +10292,9 @@
       'fly.warmOff': 'Off',
       'fly.warmToOn': 'Off · Click to enable warm eye care',
       'fly.warmToOff': 'Warm eye care {pct}% · Click to turn off',
+      'fly.warmStrength': 'Warmth',
+      'fly.warmTint': 'Tint',
+      'fly.warmTintTip': 'Drag to adjust tint · Double-click to reset',
       'fly.blank': 'Blank',
       'fly.blankTile': 'Blank',
       'fly.open': 'Open',

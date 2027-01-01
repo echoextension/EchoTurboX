@@ -35,7 +35,7 @@
 
 namespace {
 
-constexpr wchar_t  kAppVersion[]       = L"1.0.3";
+constexpr wchar_t  kAppVersion[]       = L"1.0.4";
 constexpr wchar_t  kHostClass[]        = L"TurboX_TrayHost_Wnd";
 constexpr wchar_t  kSingleInstMutex[]  = L"Local\\EchoTurboX_SingleInstance_v1";
 constexpr UINT     kTrayIconId         = 3001;
@@ -897,6 +897,7 @@ void ShowTrayFlyoutOnHover(AppState* app) {
     RECT trayRc{};
     const RECT* rcPtr = QueryTrayIconRect(app, trayRc) ? &trayRc : nullptr;
     app->lastFlyoutTick = now;
+    app->uiHost.SetFlyoutWarmExpanded(app->settings.warmEnabled);
     PushUiState(app);
     // Non-activating show so hovering over the tray never steals focus from the user's active window
     app->uiHost.ShowFlyoutNearTray(rcPtr, app->settings.themePref, app->settings.skinId, app->settings.uiStyle, false);
@@ -911,6 +912,7 @@ void ArmHoverIntent(AppState* app) {
     app->hoverIntentArmed = true;
     app->hoverEnterTick   = now;
     // Push fresh state into the pre-warmed hidden flyout 700ms ahead so reveal is 0ms with zero white flash
+    app->uiHost.SetFlyoutWarmExpanded(app->settings.warmEnabled);
     app->uiHost.PrepareFlyout(BuildStateJson(app), app->settings.themePref, app->settings.skinId, app->settings.uiStyle);
     // Poll every 50ms to verify continuous unbroken presence strictly inside exact tray icon bounds
     SetTimer(app->hwnd, kTimerHoverIntent, 50, nullptr);
@@ -1012,6 +1014,7 @@ void ExecuteHonorFnKeyAction(AppState* app, turbox::HonorFnKey key) {
     case turbox::FnKeyAction::ToggleWarm: {
         app->settings.warmEnabled = !app->settings.warmEnabled;
         app->warmFilter.Apply(app->settings.warmEnabled, app->settings.warmStrength, app->settings.warmTint);
+        app->uiHost.SetFlyoutWarmExpanded(app->settings.warmEnabled);
         turbox::SaveSettings(app->settings);
         PushUiState(app);
         break;
@@ -1099,6 +1102,7 @@ void ShowTrayContextMenu(AppState* app) {
     case kCmdToggleWarm:
         app->settings.warmEnabled = !app->settings.warmEnabled;
         app->warmFilter.Apply(app->settings.warmEnabled, app->settings.warmStrength, app->settings.warmTint);
+        app->uiHost.SetFlyoutWarmExpanded(app->settings.warmEnabled);
         turbox::SaveSettings(app->settings);
         PushUiState(app);
         break;
@@ -1270,6 +1274,7 @@ void HandleWebUiMessage(AppState* app, const std::wstring& json) {
     } else if (cmd == L"setWarmEnabled") {
         app->settings.warmEnabled = JsonGetBool(json, L"value", app->settings.warmEnabled);
         app->warmFilter.Apply(app->settings.warmEnabled, app->settings.warmStrength, app->settings.warmTint);
+        app->uiHost.SetFlyoutWarmExpanded(app->settings.warmEnabled);
         turbox::SaveSettings(app->settings);
         PushUiState(app);
     } else if (cmd == L"setWarmStrength") {
@@ -1655,11 +1660,16 @@ LRESULT CALLBACK HostWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     }
 
     case WM_QUERYENDSESSION:
-        app->warmFilter.Shutdown();
-        app->scheduler.Shutdown();
-        app->overlay.RestoreOriginal();
-        app->display.RestoreOriginal();
         return TRUE;
+
+    case WM_ENDSESSION:
+        if (wp == TRUE) {
+            app->warmFilter.Shutdown();
+            app->scheduler.Shutdown();
+            app->overlay.RestoreOriginal();
+            app->display.RestoreOriginal();
+        }
+        return 0;
 
     case WM_CLOSE:
         DestroyWindow(hwnd);
@@ -1853,6 +1863,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR cmdLine, int) {
     app.uiHost.Initialize(hInst, app.hwnd, [&](const std::wstring& json) {
         HandleWebUiMessage(&app, json);
     });
+    app.uiHost.SetFlyoutWarmExpanded(app.settings.warmEnabled);
     app.uiHost.UpdateAppearance(app.settings.themePref, app.settings.skinId, app.settings.uiStyle);
 
     // HONOR Col05 pure 1:1 hardware haptic pulse + global press sensitivity & vibration strength

@@ -31,11 +31,12 @@ namespace {
 constexpr wchar_t kMainWndClass[]   = L"TurboX_Main_Wnd";
 constexpr wchar_t kFlyoutWndClass[] = L"TurboX_Flyout_Wnd";
 constexpr wchar_t kVirtualHost[]    = L"echoturbox.local";
-constexpr float   kMainWidthDip     = 1040.0f;
-constexpr float   kMainHeightDip    = 720.0f;
-constexpr float   kFlyoutWidthDip   = 388.0f;
-constexpr float   kFlyoutHeightDip  = 256.0f;
-constexpr UINT    kMsgBeginDrag     = WM_APP + 91;
+constexpr float   kMainWidthDip             = 1040.0f;
+constexpr float   kMainHeightDip            = 720.0f;
+constexpr float   kFlyoutWidthDip           = 388.0f;
+constexpr float   kFlyoutHeightCollapsedDip = 256.0f;
+constexpr float   kFlyoutHeightExpandedDip  = 338.0f;
+constexpr UINT    kMsgBeginDrag             = WM_APP + 91;
 
 bool FileExistsW(const std::wstring& path) {
     DWORD attr = GetFileAttributesW(path.c_str());
@@ -280,7 +281,7 @@ bool WebViewUiHost::CreateNativeWindows() {
     }
     float fsc = flyout_.dpi / 96.0f;
     int fw = static_cast<int>(std::round(kFlyoutWidthDip * fsc));
-    int fh = static_cast<int>(std::round(kFlyoutHeightDip * fsc));
+    int fh = static_cast<int>(std::round(FlyoutHeightDip() * fsc));
 
     flyout_.hwnd = CreateWindowExW(
         WS_EX_TOOLWINDOW | WS_EX_TOPMOST,
@@ -569,6 +570,56 @@ void WebViewUiHost::PrepareFlyout(const std::wstring& stateJson, ThemePref theme
     }
 }
 
+float WebViewUiHost::FlyoutHeightDip() const {
+    return flyoutWarmExpanded_ ? kFlyoutHeightExpandedDip : kFlyoutHeightCollapsedDip;
+}
+
+void WebViewUiHost::SetFlyoutWarmExpanded(bool expanded) {
+    if (flyoutWarmExpanded_ == expanded) return;
+    flyoutWarmExpanded_ = expanded;
+    if (!flyout_.hwnd) return;
+
+    HMONITOR mon = MonitorFromWindow(flyout_.hwnd, MONITOR_DEFAULTTONEAREST);
+    UINT dx = 96, dy = 96;
+    if (SUCCEEDED(GetDpiForMonitor(mon, MDT_EFFECTIVE_DPI, &dx, &dy)) && dx > 0) {
+        flyout_.dpi = dx;
+    }
+    const float sc     = flyout_.dpi / 96.0f;
+    const int   w      = static_cast<int>(std::round(kFlyoutWidthDip * sc));
+    const int   h      = static_cast<int>(std::round(FlyoutHeightDip() * sc));
+    const int   margin = static_cast<int>(std::round(10.0f * sc));
+
+    MONITORINFO mi{ sizeof(mi) };
+    GetMonitorInfoW(mon, &mi);
+    const RECT wa = mi.rcWork;
+
+    if (flyout_.pendingShow && flyout_.wantShow) {
+        const int x = flyout_.pendingRect.left;
+        int y = flyout_.pendingRect.bottom - h;
+        if (y < wa.top + margin) y = wa.top + margin;
+        flyout_.pendingRect = { x, y, x + w, y + h };
+        SetWindowPos(flyout_.hwnd, HWND_TOPMOST, x, y, w, h, SWP_NOACTIVATE);
+        ApplyBackgroundAndBounds(flyout_);
+        return;
+    }
+
+    if (IsWindowVisible(flyout_.hwnd)) {
+        RECT rc{};
+        if (GetWindowRect(flyout_.hwnd, &rc)) {
+            // Keep left edge & taskbar-anchored bottom edge fixed; expand/collapse smoothly upward
+            const int x = rc.left;
+            int y = rc.bottom - h;
+            if (y < wa.top + margin) y = wa.top + margin;
+            SetWindowPos(flyout_.hwnd, HWND_TOPMOST, x, y, w, h, SWP_NOACTIVATE);
+            ApplyBackgroundAndBounds(flyout_);
+        }
+        return;
+    }
+
+    SetWindowPos(flyout_.hwnd, nullptr, 0, 0, w, h, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+    ApplyBackgroundAndBounds(flyout_);
+}
+
 void WebViewUiHost::ShowFlyoutNearTray(const RECT* trayRect, ThemePref themePref, SkinId skinId, UiStyle uiStyle, bool activate) {
     if (!flyout_.hwnd || !CheckUiAssetsOrAlert(false)) return;
     themePref_       = themePref;
@@ -597,7 +648,7 @@ void WebViewUiHost::ShowFlyoutNearTray(const RECT* trayRect, ThemePref themePref
     float sc = flyout_.dpi / 96.0f;
 
     int w = static_cast<int>(std::round(kFlyoutWidthDip * sc));
-    int h = static_cast<int>(std::round(kFlyoutHeightDip * sc));
+    int h = static_cast<int>(std::round(FlyoutHeightDip() * sc));
     int margin = static_cast<int>(std::round(10.0f * sc));
 
     MONITORINFO mi{ sizeof(mi) };

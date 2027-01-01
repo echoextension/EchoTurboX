@@ -32,6 +32,7 @@ public:
     // Compact Tray Quick Flyout (topmost tool window anchored above tray icon)
     void PrepareFlyout(const std::wstring& stateJson, ThemePref themePref, SkinId skinId = SkinId::Winter, UiStyle uiStyle = UiStyle::Mica);
     void ShowFlyoutNearTray(const RECT* trayRect, ThemePref themePref, SkinId skinId = SkinId::Winter, UiStyle uiStyle = UiStyle::Mica, bool activate = false);
+    void SetFlyoutWarmExpanded(bool expanded);
     void HideFlyout();
     bool IsFlyoutVisible() const;
     bool IsFlyoutPendingShow() const;
@@ -78,17 +79,19 @@ private:
     void AttachController(SurfaceKind kind, ICoreWebView2Controller* ctrl);
     void ApplyBackgroundAndBounds(Surface& s);
     void RevealPendingFlyout();
+    float FlyoutHeightDip() const;
     bool CheckUiAssetsOrAlert(bool showAlert);
     static std::wstring ResolveUiFolder();
     static std::wstring GetUserDataFolder();
 
-    HINSTANCE        hInst_            = nullptr;
-    HWND             ownerHwnd_        = nullptr;
+    HINSTANCE        hInst_              = nullptr;
+    HWND             ownerHwnd_          = nullptr;
     MessageCallback  onMessage_;
-    ThemePref        themePref_        = ThemePref::System;
-    SkinId           skinId_           = SkinId::Winter;
-    UiStyle          uiStyle_          = UiStyle::Mica;
-    bool             missingUiAlerted_ = false;
+    ThemePref        themePref_          = ThemePref::System;
+    SkinId           skinId_             = SkinId::Winter;
+    UiStyle          uiStyle_            = UiStyle::Mica;
+    bool             flyoutWarmExpanded_ = false;
+    bool             missingUiAlerted_   = false;
     std::wstring     uiFolder_;
     std::wstring     lastStateJson_;
 
